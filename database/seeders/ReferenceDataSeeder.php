@@ -95,6 +95,14 @@ class ReferenceDataSeeder extends Seeder
             ]
         );
 
+        Signatory::firstOrCreate(
+            ['name' => "Prof. Emeritus Dato' Ts. Dr. Tengku Mohd Bin Tengku Sembok"],
+            [
+                'designation_en' => 'Dean',
+                'office' => 'Dean',
+            ]
+        );
+
         SignatoryProposal::firstOrCreate(
             ['name' => 'Sr. Nuraini Hafizah Binti Ramli'],
             ['designation_en' => 'President'],

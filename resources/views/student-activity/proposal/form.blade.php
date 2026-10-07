@@ -276,8 +276,11 @@
 <h6>9. Approval</h6>
 <div class="row">
   <div class="col-md-4 mb-6">
-    <label class="form-label">Prepared by — Name</label>
-    <input type="text" class="form-control" readonly value="{{ $proposal?->prepared_by_name ?? auth()->user()->name }}" />
+    <label for="prepared_by_name" class="form-label">Prepared by — Name</label>
+    <input type="text" id="prepared_by_name" name="prepared_by_name" class="form-control @error('prepared_by_name') is-invalid @enderror" value="{{ old('prepared_by_name', $proposal?->prepared_by_name) }}" />
+    @error('prepared_by_name')
+      <div class="invalid-feedback">{{ $message }}</div>
+    @enderror
   </div>
   <div class="col-md-4 mb-6">
     <label for="prepared_by_position" class="form-label">Position</label>
@@ -288,17 +291,13 @@
     <input type="date" id="prepared_by_date" name="prepared_by_date" class="form-control" value="{{ old('prepared_by_date', optional($proposal?->prepared_by_date)->format('Y-m-d')) }}" />
   </div>
 
-  <div class="col-md-8 mb-6">
+  <div class="col-12 mb-6">
     <label class="form-label">Checked by</label>
     <input type="text" class="form-control" readonly value="{{ $checkedBy ? $checkedBy->name.' — '.$checkedBy->designation_en : 'No President configured' }}" />
     <input type="hidden" name="checked_by_signatory_proposal_id" value="{{ $checkedBy->id ?? '' }}" />
   </div>
-  <div class="col-md-4 mb-6">
-    <label for="checked_by_date" class="form-label">Date</label>
-    <input type="date" id="checked_by_date" name="checked_by_date" class="form-control" value="{{ old('checked_by_date', optional($proposal?->checked_by_date)->format('Y-m-d')) }}" />
-  </div>
 
-  <div class="col-md-8 mb-6">
+  <div class="col-12 mb-6">
     <label for="reviewed_by_signatory_id" class="form-label">Reviewed by</label>
     <select id="reviewed_by_signatory_id" name="reviewed_by_signatory_id" class="form-select @error('reviewed_by_signatory_id') is-invalid @enderror">
       <option value="">Select signatory…</option>
@@ -312,29 +311,17 @@
       <div class="invalid-feedback d-block">{{ $message }}</div>
     @enderror
   </div>
-  <div class="col-md-4 mb-6">
-    <label for="reviewed_by_date" class="form-label">Date</label>
-    <input type="date" id="reviewed_by_date" name="reviewed_by_date" class="form-control" value="{{ old('reviewed_by_date', optional($proposal?->reviewed_by_date)->format('Y-m-d')) }}" />
-  </div>
 
-  <div class="col-md-8 mb-6">
+  <div class="col-12 mb-6">
     <label class="form-label">Recommended by</label>
     <input type="text" class="form-control" readonly value="{{ $recommendedBy ? $recommendedBy->name.' — '.$recommendedBy->designation_en : 'No Deputy Director configured' }}" />
     <input type="hidden" name="recommended_by_signatory_proposal_id" value="{{ $recommendedBy->id ?? '' }}" />
   </div>
-  <div class="col-md-4 mb-6">
-    <label for="recommended_by_date" class="form-label">Date</label>
-    <input type="date" id="recommended_by_date" name="recommended_by_date" class="form-control" value="{{ old('recommended_by_date', optional($proposal?->recommended_by_date)->format('Y-m-d')) }}" />
-  </div>
 
-  <div class="col-md-8 mb-6">
+  <div class="col-12 mb-6">
     <label class="form-label">Approved by</label>
     <input type="text" class="form-control" readonly value="{{ $approvedBy ? $approvedBy->name.' — '.$approvedBy->designation_en : 'No Dean configured' }}" />
     <input type="hidden" name="approved_by_signatory_proposal_id" value="{{ $approvedBy->id ?? '' }}" />
-  </div>
-  <div class="col-md-4 mb-6">
-    <label for="approved_by_date" class="form-label">Date</label>
-    <input type="date" id="approved_by_date" name="approved_by_date" class="form-control" value="{{ old('approved_by_date', optional($proposal?->approved_by_date)->format('Y-m-d')) }}" />
   </div>
 </div>
 

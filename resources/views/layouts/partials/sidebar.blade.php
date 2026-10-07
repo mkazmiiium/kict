@@ -9,6 +9,11 @@
     $studentActivityActive = request()->routeIs('student-activity.*');
     $pendingProposalCount = $canSeeDdsdce ? \App\Models\Proposal::where('status', 'under_review')->count() : 0;
     $studentProposalActive = request()->routeIs('ddsdce.student-proposal.*') || request()->routeIs('ddsdce.proposal-letters.*');
+    $administrativeActive = request()->routeIs(
+        'ddsdce.attendance.*', 'ddsdce.expected-graduation.*', 'ddsdce.completion.*', 'ddsdce.loa.*',
+        'ddsdce.readmission.*', 'ddsdce.reinstate.*', 'ddsdce.provisional.*', 'ddsdce.counselling.*',
+        'ddsdce.dsu.*', 'ddsdce.disciplinary.*'
+    );
 @endphp
 
 <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
@@ -68,65 +73,73 @@
               <div class="text-truncate">Dashboard</div>
             </a>
           </li>
-          <li class="menu-item {{ request()->routeIs('ddsdce.attendance.*') ? 'active' : '' }}">
-            <a href="{{ route('ddsdce.attendance.index') }}" class="menu-link">
-              <i class="menu-icon tf-icons bx bx-calendar-check"></i>
-              <div class="text-truncate">Attendance Letter</div>
+          <li class="menu-item {{ $administrativeActive ? 'active open' : '' }}" id="administrative-menu-item">
+            <a href="javascript:void(0);" class="menu-link menu-toggle" id="administrative-menu-toggle" data-hover="true">
+              <i class="menu-icon tf-icons bx bx-folder"></i>
+              <div class="text-truncate">Administrative</div>
             </a>
-          </li>
-          <li class="menu-item {{ request()->routeIs('ddsdce.expected-graduation.*') ? 'active' : '' }}">
-            <a href="{{ route('ddsdce.expected-graduation.index') }}" class="menu-link">
-              <i class="menu-icon tf-icons bx bx-certification"></i>
-              <div class="text-truncate">Expected Graduation Letter</div>
-            </a>
-          </li>
-          <li class="menu-item {{ request()->routeIs('ddsdce.completion.*') ? 'active' : '' }}">
-            <a href="{{ route('ddsdce.completion.index') }}" class="menu-link">
-              <i class="menu-icon tf-icons bx bx-badge-check"></i>
-              <div class="text-truncate">Completion Letter</div>
-            </a>
-          </li>
-          <li class="menu-item {{ request()->routeIs('ddsdce.loa.*') ? 'active' : '' }}">
-            <a href="{{ route('ddsdce.loa.index') }}" class="menu-link">
-              <i class="menu-icon tf-icons bx bx-calendar-x"></i>
-              <div class="text-truncate">LOA</div>
-            </a>
-          </li>
-          <li class="menu-item {{ request()->routeIs('ddsdce.readmission.*') ? 'active' : '' }}">
-            <a href="{{ route('ddsdce.readmission.index') }}" class="menu-link">
-              <i class="menu-icon tf-icons bx bx-user-check"></i>
-              <div class="text-truncate">Readmission</div>
-            </a>
-          </li>
-          <li class="menu-item {{ request()->routeIs('ddsdce.reinstate.*') ? 'active' : '' }}">
-            <a href="{{ route('ddsdce.reinstate.index') }}" class="menu-link">
-              <i class="menu-icon tf-icons bx bx-reset"></i>
-              <div class="text-truncate">Reinstatement</div>
-            </a>
-          </li>
-          <li class="menu-item {{ request()->routeIs('ddsdce.provisional.*') ? 'active' : '' }}">
-            <a href="{{ route('ddsdce.provisional.index') }}" class="menu-link">
-              <i class="menu-icon tf-icons bx bx-timer"></i>
-              <div class="text-truncate">Provisional</div>
-            </a>
-          </li>
-          <li class="menu-item {{ request()->routeIs('ddsdce.counselling.*') ? 'active' : '' }}">
-            <a href="{{ route('ddsdce.counselling.index') }}" class="menu-link">
-              <i class="menu-icon tf-icons bx bx-conversation"></i>
-              <div class="text-truncate">Counselling</div>
-            </a>
-          </li>
-          <li class="menu-item {{ request()->routeIs('ddsdce.dsu.*') ? 'active' : '' }}">
-            <a href="{{ route('ddsdce.dsu.index') }}" class="menu-link">
-              <i class="menu-icon tf-icons bx bx-accessibility"></i>
-              <div class="text-truncate">DSU Students</div>
-            </a>
-          </li>
-          <li class="menu-item {{ request()->routeIs('ddsdce.disciplinary.*') ? 'active' : '' }}">
-            <a href="{{ route('ddsdce.disciplinary.index') }}" class="menu-link">
-              <i class="menu-icon tf-icons bx bx-error-circle"></i>
-              <div class="text-truncate">Disciplinary</div>
-            </a>
+            <ul class="menu-sub ddsdce-submenu">
+              <li class="menu-item {{ request()->routeIs('ddsdce.attendance.*') ? 'active' : '' }}">
+                <a href="{{ route('ddsdce.attendance.index') }}" class="menu-link">
+                  <i class="menu-icon tf-icons bx bx-calendar-check"></i>
+                  <div class="text-truncate">Attendance Letter</div>
+                </a>
+              </li>
+              <li class="menu-item {{ request()->routeIs('ddsdce.expected-graduation.*') ? 'active' : '' }}">
+                <a href="{{ route('ddsdce.expected-graduation.index') }}" class="menu-link">
+                  <i class="menu-icon tf-icons bx bx-certification"></i>
+                  <div class="text-truncate">Expected Graduation Letter</div>
+                </a>
+              </li>
+              <li class="menu-item {{ request()->routeIs('ddsdce.completion.*') ? 'active' : '' }}">
+                <a href="{{ route('ddsdce.completion.index') }}" class="menu-link">
+                  <i class="menu-icon tf-icons bx bx-badge-check"></i>
+                  <div class="text-truncate">Completion Letter</div>
+                </a>
+              </li>
+              <li class="menu-item {{ request()->routeIs('ddsdce.loa.*') ? 'active' : '' }}">
+                <a href="{{ route('ddsdce.loa.index') }}" class="menu-link">
+                  <i class="menu-icon tf-icons bx bx-calendar-x"></i>
+                  <div class="text-truncate">LOA</div>
+                </a>
+              </li>
+              <li class="menu-item {{ request()->routeIs('ddsdce.readmission.*') ? 'active' : '' }}">
+                <a href="{{ route('ddsdce.readmission.index') }}" class="menu-link">
+                  <i class="menu-icon tf-icons bx bx-user-check"></i>
+                  <div class="text-truncate">Readmission</div>
+                </a>
+              </li>
+              <li class="menu-item {{ request()->routeIs('ddsdce.reinstate.*') ? 'active' : '' }}">
+                <a href="{{ route('ddsdce.reinstate.index') }}" class="menu-link">
+                  <i class="menu-icon tf-icons bx bx-reset"></i>
+                  <div class="text-truncate">Reinstatement</div>
+                </a>
+              </li>
+              <li class="menu-item {{ request()->routeIs('ddsdce.provisional.*') ? 'active' : '' }}">
+                <a href="{{ route('ddsdce.provisional.index') }}" class="menu-link">
+                  <i class="menu-icon tf-icons bx bx-timer"></i>
+                  <div class="text-truncate">Provisional</div>
+                </a>
+              </li>
+              <li class="menu-item {{ request()->routeIs('ddsdce.counselling.*') ? 'active' : '' }}">
+                <a href="{{ route('ddsdce.counselling.index') }}" class="menu-link">
+                  <i class="menu-icon tf-icons bx bx-conversation"></i>
+                  <div class="text-truncate">Counselling</div>
+                </a>
+              </li>
+              <li class="menu-item {{ request()->routeIs('ddsdce.dsu.*') ? 'active' : '' }}">
+                <a href="{{ route('ddsdce.dsu.index') }}" class="menu-link">
+                  <i class="menu-icon tf-icons bx bx-accessibility"></i>
+                  <div class="text-truncate">DSU Students</div>
+                </a>
+              </li>
+              <li class="menu-item {{ request()->routeIs('ddsdce.disciplinary.*') ? 'active' : '' }}">
+                <a href="{{ route('ddsdce.disciplinary.index') }}" class="menu-link">
+                  <i class="menu-icon tf-icons bx bx-error-circle"></i>
+                  <div class="text-truncate">Disciplinary</div>
+                </a>
+              </li>
+            </ul>
           </li>
           <li class="menu-item {{ $studentProposalActive ? 'active open' : '' }}" id="student-proposal-menu-item">
             <a href="javascript:void(0);" class="menu-link menu-toggle" id="student-proposal-menu-toggle" data-hover="true">
@@ -311,5 +324,6 @@
     initSubmenuToggle('ddsdce-menu-toggle', 'ddsdce-menu-item', 'kict-ddsdce-submenu-collapsed');
     initSubmenuToggle('student-activity-menu-toggle', 'student-activity-menu-item', 'kict-student-activity-submenu-collapsed');
     initSubmenuToggle('student-proposal-menu-toggle', 'student-proposal-menu-item', 'kict-student-proposal-submenu-collapsed');
+    initSubmenuToggle('administrative-menu-toggle', 'administrative-menu-item', 'kict-administrative-submenu-collapsed');
   });
 </script>

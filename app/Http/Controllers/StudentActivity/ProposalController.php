@@ -64,7 +64,6 @@ class ProposalController extends Controller
 
         $proposal = Proposal::create([
             ...$this->headerFields($data),
-            'prepared_by_name' => $request->user()->name,
             'status' => $data['action'] === 'submit' ? 'under_review' : 'draft',
             'created_by' => $request->user()->id,
             'updated_by' => $request->user()->id,

@@ -111,6 +111,11 @@
     table.approval .approval-full {
       width: 100%;
     }
+    table.approval .write-line {
+      display: inline-block;
+      width: 150px;
+      border-bottom: 1px solid #333;
+    }
     .text-center {
       text-align: center;
     }
@@ -277,7 +282,7 @@
     </table>
   @endif
 
-  <h2 class="section">9. APPROVAL</h2>
+  <h2 class="section page-break">9. APPROVAL</h2>
   <p>
     The authority's approval is kindly requested for the execution of this <strong>{{ $proposal->name }}</strong>.
     The financial implication of the programme is
@@ -297,7 +302,8 @@
         <div class="approval-meta">{{ $proposal->prepared_by_position ?: 'Secretary / Programme Manager' }}</div>
         <div class="approval-meta">ICT Students' Society {{ $proposal->societyTerm->term ?? '' }}</div>
         <div class="approval-meta">KICT, IIUM</div>
-        <div class="approval-meta">Date: {{ optional($proposal->prepared_by_date)->format('d M Y') }}</div>
+        <br>
+        <div class="approval-meta">Date: @if ($proposal->prepared_by_date){{ $proposal->prepared_by_date->format('d M Y') }}@else<span class="write-line"></span>@endif</div>
       </td>
       <td>
         <div class="approval-role">Checked by:</div>
@@ -305,7 +311,8 @@
         <div class="approval-meta">{{ $proposal->checkedBySignatory->designation_en ?? '' }}</div>
         <div class="approval-meta">ICT Students' Society {{ $proposal->societyTerm->term ?? '' }}</div>
         <div class="approval-meta">KICT, IIUM</div>
-        <div class="approval-meta">Date: {{ optional($proposal->checked_by_date)->format('d M Y') }}</div>
+        <br>
+        <div class="approval-meta">Date: <span class="write-line"></span></div>
       </td>
     </tr>
     <tr>
@@ -314,14 +321,16 @@
         <div class="approval-name">{{ $proposal->reviewedBySignatory->name ?? '-' }}</div>
         <div class="approval-meta">{{ $proposal->reviewedBySignatory->designation_en ?? '' }}</div>
         <div class="approval-meta">KICT, IIUM</div>
-        <div class="approval-meta">Date: {{ optional($proposal->reviewed_by_date)->format('d M Y') }}</div>
+        <br>
+        <div class="approval-meta">Date: <span class="write-line"></span></div>
       </td>
       <td>
         <div class="approval-role">Recommended by:</div>
         <div class="approval-name">{{ $proposal->recommendedBySignatory->name ?? '-' }}</div>
         <div class="approval-meta">{{ $proposal->recommendedBySignatory->designation_en ?? '' }}</div>
         <div class="approval-meta">KICT, IIUM</div>
-        <div class="approval-meta">Date: {{ optional($proposal->recommended_by_date)->format('d M Y') }}</div>
+        <br>
+        <div class="approval-meta">Date: <span class="write-line"></span></div>
       </td>
     </tr>
     <tr>
@@ -330,7 +339,8 @@
         <div class="approval-name">{{ $proposal->approvedBySignatory->name ?? '-' }}</div>
         <div class="approval-meta">{{ $proposal->approvedBySignatory->designation_en ?? '' }}</div>
         <div class="approval-meta">KICT, IIUM</div>
-        <div class="approval-meta">Date: {{ optional($proposal->approved_by_date)->format('d M Y') }}</div>
+        <br>
+        <div class="approval-meta">Date: <span class="write-line"></span></div>
       </td>
     </tr>
   </table>

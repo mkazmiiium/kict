@@ -29,6 +29,7 @@ class ProposalLetter extends Model
         'letter_type_id',
         'date',
         'body_text',
+        'content',
         'signatory_id',
         'created_by',
         'updated_by',
@@ -38,7 +39,37 @@ class ProposalLetter extends Model
     {
         return [
             'date' => 'date',
+            'content' => 'array',
         ];
+    }
+
+    /**
+     * Approval letters carry their editable details in `content`; rows created
+     * before that column existed fall back to values derived from the proposal.
+     */
+    public function approvalContent(): array
+    {
+        return $this->content ?? $this->proposal->approvalLetterDefaults();
+    }
+
+    /**
+     * Invitation letters carry their editable details in `content`; rows
+     * created before that column existed fall back to values derived from
+     * the proposal.
+     */
+    public function invitationContent(): array
+    {
+        return $this->content ?? $this->proposal->invitationLetterDefaults();
+    }
+
+    /**
+     * Appointment letters carry their editable details in `content`; rows
+     * created before that column existed fall back to values derived from
+     * the proposal.
+     */
+    public function appointmentContent(): array
+    {
+        return $this->content ?? $this->proposal->appointmentLetterDefaults();
     }
 
     public function proposal(): BelongsTo

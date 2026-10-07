@@ -4,7 +4,10 @@ use App\Http\Controllers\Administration\StudentController;
 use App\Http\Controllers\Administration\UserController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Administration\OffenseController;
+use App\Http\Controllers\DDSDCE\AppointmentLetterController;
+use App\Http\Controllers\DDSDCE\ApprovalLetterController;
 use App\Http\Controllers\DDSDCE\AttendanceLetterController;
+use App\Http\Controllers\DDSDCE\InvitationLetterController;
 use App\Http\Controllers\DDSDCE\CompletionLetterController;
 use App\Http\Controllers\DDSDCE\CounsellingRecordController;
 use App\Http\Controllers\DDSDCE\DashboardController;
@@ -196,6 +199,21 @@ Route::middleware('auth')->group(function () {
                         Route::get('/{proposalLetter}/print', [ProposalLetterController::class, 'print'])->name('print')->defaults('type', $letterType);
                     });
                 }
+
+                Route::prefix('approval')->name('approval.')->group(function () {
+                    Route::get('/{proposalLetter}/edit', [ApprovalLetterController::class, 'edit'])->name('edit');
+                    Route::put('/{proposalLetter}', [ApprovalLetterController::class, 'update'])->name('update');
+                });
+
+                Route::prefix('invitation')->name('invitation.')->group(function () {
+                    Route::get('/{proposalLetter}/edit', [InvitationLetterController::class, 'edit'])->name('edit');
+                    Route::put('/{proposalLetter}', [InvitationLetterController::class, 'update'])->name('update');
+                });
+
+                Route::prefix('appointment')->name('appointment.')->group(function () {
+                    Route::get('/{proposalLetter}/edit', [AppointmentLetterController::class, 'edit'])->name('edit');
+                    Route::put('/{proposalLetter}', [AppointmentLetterController::class, 'update'])->name('update');
+                });
             });
 
             Route::prefix('provisional')->name('provisional.')->group(function () {

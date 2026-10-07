@@ -123,7 +123,8 @@ class StudentProposalController extends Controller
     private function generateLetters(Proposal $proposal, int $userId): void
     {
         $numbering = app(LetterNumberingService::class);
-        $signatoryId = Signatory::where('is_active', true)->orderBy('id')->value('id');
+        $defaultSignatoryId = Signatory::where('is_active', true)->orderBy('id')->value('id');
+        $deanSignatoryId = Signatory::where('is_active', true)->where('designation_en', 'Dean')->value('id') ?? $defaultSignatoryId;
         $existingTypes = $proposal->letters()->pluck('type')->all();
         $trashedByType = ProposalLetter::onlyTrashed()->where('proposal_id', $proposal->id)->get()->keyBy('type');
 
@@ -134,12 +135,22 @@ class StudentProposalController extends Controller
 
             $numbered = $numbering->generate(ProposalLetter::TYPES[$type]['code']);
 
+            $hasStructuredContent = in_array($type, ['approval', 'invitation', 'appointment'], true);
+
             $attributes = [
                 'reference_no' => $numbered['reference_no'],
                 'letter_type_id' => $numbered['letter_type_id'],
                 'date' => now(),
-                'body_text' => "This is a dummy {$type} letter automatically generated for the approved proposal \"{$proposal->name}\", scheduled on ".($proposal->programme_date?->format('j F Y') ?? 'a date to be confirmed')." at ".($proposal->venue ?: 'a venue to be confirmed').", organized by {$proposal->organizer}.\n\nThis content is a placeholder and will be replaced with the actual letter wording.",
-                'signatory_id' => $signatoryId,
+                'body_text' => $hasStructuredContent
+                    ? ''
+                    : "This is a dummy {$type} letter automatically generated for the approved proposal \"{$proposal->name}\", scheduled on ".($proposal->programme_date?->format('j F Y') ?? 'a date to be confirmed')." at ".($proposal->venue ?: 'a venue to be confirmed').", organized by {$proposal->organizer}.\n\nThis content is a placeholder and will be replaced with the actual letter wording.",
+                'content' => match ($type) {
+                    'approval' => $proposal->approvalLetterDefaults(),
+                    'invitation' => $proposal->invitationLetterDefaults(),
+                    'appointment' => $proposal->appointmentLetterDefaults(),
+                    default => null,
+                },
+                'signatory_id' => $type === 'appointment' ? $deanSignatoryId : $defaultSignatoryId,
                 'updated_by' => $userId,
             ];
 

@@ -58,19 +58,16 @@ trait HandlesProposalForm
             'participants' => $data['participants'] ?? null,
             'no_budget_required' => $data['no_budget_required'] ?? false,
             'funding_source' => $data['funding_source'] ?? null,
+            'prepared_by_name' => $data['prepared_by_name'] ?? null,
             'prepared_by_position' => $data['prepared_by_position'] ?? null,
             'prepared_by_date' => $data['prepared_by_date'] ?? null,
             'checked_by_signatory_proposal_id' => $data['checked_by_signatory_proposal_id']
                 ?? SignatoryProposal::where('is_active', true)->where('designation_en', 'President')->value('id'),
-            'checked_by_date' => $data['checked_by_date'] ?? null,
             'reviewed_by_signatory_id' => $data['reviewed_by_signatory_id'] ?? null,
-            'reviewed_by_date' => $data['reviewed_by_date'] ?? null,
             'recommended_by_signatory_proposal_id' => $data['recommended_by_signatory_proposal_id']
                 ?? SignatoryProposal::where('is_active', true)->where('designation_en', 'Deputy Director')->value('id'),
-            'recommended_by_date' => $data['recommended_by_date'] ?? null,
             'approved_by_signatory_proposal_id' => $data['approved_by_signatory_proposal_id']
                 ?? SignatoryProposal::where('is_active', true)->where('designation_en', 'Dean')->value('id'),
-            'approved_by_date' => $data['approved_by_date'] ?? null,
         ];
     }
 

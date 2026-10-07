@@ -56,6 +56,19 @@
                   <a href="{{ route("ddsdce.proposal-letters.{$type}.print", $letter) }}" target="_blank" rel="noopener" class="btn btn-icon btn-sm btn-text-info" title="Print">
                     <i class="icon-base bx bx-printer"></i>
                   </a>
+                  @if ($type === 'approval')
+                    <a href="{{ route('ddsdce.proposal-letters.approval.edit', $letter) }}" class="btn btn-icon btn-sm btn-text-primary" title="Edit">
+                      <i class="icon-base bx bx-edit"></i>
+                    </a>
+                  @elseif ($type === 'invitation')
+                    <a href="{{ route('ddsdce.proposal-letters.invitation.edit', $letter) }}" class="btn btn-icon btn-sm btn-text-primary" title="Edit">
+                      <i class="icon-base bx bx-edit"></i>
+                    </a>
+                  @elseif ($type === 'appointment')
+                    <a href="{{ route('ddsdce.proposal-letters.appointment.edit', $letter) }}" class="btn btn-icon btn-sm btn-text-primary" title="Edit">
+                      <i class="icon-base bx bx-edit"></i>
+                    </a>
+                  @endif
                 </div>
               </td>
             </tr>

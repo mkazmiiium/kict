@@ -59,9 +59,24 @@ class ProposalLetterController extends Controller
     {
         $proposalLetter->load(['proposal', 'signatory']);
 
-        $pdf = Pdf::loadView('ddsdce.proposal-letters.pdf', [
+        $view = match ($proposalLetter->type) {
+            'approval' => 'ddsdce.proposal-letters.approval-pdf',
+            'invitation' => 'ddsdce.proposal-letters.invitation-pdf',
+            'appointment' => 'ddsdce.proposal-letters.appointment-pdf',
+            default => 'ddsdce.proposal-letters.pdf',
+        };
+
+        $content = match ($proposalLetter->type) {
+            'approval' => $proposalLetter->approvalContent(),
+            'invitation' => $proposalLetter->invitationContent(),
+            'appointment' => $proposalLetter->appointmentContent(),
+            default => null,
+        };
+
+        $pdf = Pdf::loadView($view, [
             'letter' => $proposalLetter,
             'label' => ProposalLetter::TYPES[$proposalLetter->type]['label'],
+            'content' => $content,
         ]);
 
         $pdf->setEncryption('', config('pdf.password'), ['print' => true]);

@@ -71,13 +71,9 @@ class StoreProposalRequest extends FormRequest
             'prepared_by_position' => ['nullable', 'string', 'max:255'],
             'prepared_by_date' => ['nullable', 'date'],
             'checked_by_signatory_proposal_id' => ['nullable', 'exists:signatories_proposal,id'],
-            'checked_by_date' => ['nullable', 'date'],
             'reviewed_by_signatory_id' => ['nullable', 'exists:signatories,id'],
-            'reviewed_by_date' => ['nullable', 'date'],
             'recommended_by_signatory_proposal_id' => ['nullable', 'exists:signatories_proposal,id'],
-            'recommended_by_date' => ['nullable', 'date'],
             'approved_by_signatory_proposal_id' => ['nullable', 'exists:signatories_proposal,id'],
-            'approved_by_date' => ['nullable', 'date'],
 
             'action' => ['required', 'in:draft,submit'],
 
