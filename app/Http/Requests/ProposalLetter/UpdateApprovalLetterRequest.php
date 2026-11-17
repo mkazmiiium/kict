@@ -21,7 +21,8 @@ class UpdateApprovalLetterRequest extends FormRequest
             'recipient_position' => ['nullable', 'string', 'max:255'],
             'society_name' => ['required', 'string', 'max:255'],
             'programme_name' => ['required', 'string', 'max:255'],
-            'programme_date' => ['nullable', 'date'],
+            'programme_date' => ['nullable', 'required_with:programme_end_date', 'date'],
+            'programme_end_date' => ['nullable', 'date', 'after_or_equal:programme_date'],
             'venue' => ['nullable', 'string', 'max:255'],
             'conditions' => ['required', 'string'],
         ];

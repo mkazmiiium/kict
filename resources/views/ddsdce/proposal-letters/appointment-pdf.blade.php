@@ -41,6 +41,9 @@
     .block {
       margin: 0 0 13pt;
     }
+    .justify {
+      text-align: justify;
+    }
     .title {
       font-weight: bold;
       margin: 13pt 0 13pt;
@@ -56,17 +59,17 @@
       width: 10pt;
     }
     .signature {
-      margin-top: 60px;
+      margin-top: 10px;
     }
     .signature .name-wrap {
       display: inline-block;
     }
     .signature .signature-image-wrap {
-      margin-bottom: -28px;
+      margin-bottom: -20px;
       text-align: center;
     }
     .signature-image {
-      height: 110px;
+      height: 100px;
     }
     .signature .name {
       font-weight: bold;
@@ -104,8 +107,14 @@
     </tr>
   </table>
 
+  @php
+    // Typed as "br", "Sr", "Br/Sr." etc. — normalised so the address line
+    // reads "BR. NAME" and the greeting reads "Dear Br.," with one full stop.
+    $salutation = rtrim(trim((string) $content['recipient_salutation']), '.');
+  @endphp
+
   <div class="block" style="margin-top: 14pt;">
-    <strong>{{ $content['recipient_salutation'] }}. {{ $content['recipient_name'] }}</strong><br />
+    <strong>{{ strtoupper($salutation) }}. {{ $content['recipient_name'] }}</strong><br />
     @if (! empty($content['recipient_lines']))
       @foreach (preg_split('/\R/', $content['recipient_lines']) as $line)
         @continue(trim($line) === '')
@@ -116,14 +125,14 @@
 
   <p>Assalamualaikum wrt. wbt.</p>
 
-  <div class="block">Dear {{ $content['recipient_salutation'] }},</div>
+  <div class="block">Dear {{ ucwords(strtolower($salutation), '/ ') }}.,</div>
 
   @if ($content['appointment_type'] === 'accompanying_lecturer')
     <div class="title">APPOINTMENT AS ACCOMPANYING LECTURER</div>
 
     <div class="block">May this letter find you in the best of health and iman.</div>
 
-    <div class="block">
+    <div class="block justify">
       With reference to the above matter, I would like to appoint you as the accompanying lecturer for the student programme as per the details below:
     </div>
 
@@ -154,12 +163,12 @@
   @else
     <div class="title">APPOINTMENT AS PROGRAMME MANAGER</div>
 
-    <div class="block">
+    <div class="block justify">
       We are pleased to inform you that you have been appointed as programme manager for the {{ $content['programme_title'] }}@if (! empty($content['venue'])) at {{ $content['venue'] }}@endif.
     </div>
 
     @if (! empty($content['effective_from']))
-      <div class="block">
+      <div class="block justify">
         This appointment is effective from {{ \Carbon\Carbon::parse($content['effective_from'])->format('j F') }} to {{ ! empty($content['effective_to']) ? \Carbon\Carbon::parse($content['effective_to'])->format('j F Y') : \Carbon\Carbon::parse($content['effective_from'])->format('j F Y') }}.
       </div>
     @endif
@@ -167,7 +176,7 @@
 
   @if (! empty($content['notes']))
     @foreach (preg_split('/\n\s*\n/', trim($content['notes'])) as $paragraph)
-      <div class="block">{{ trim($paragraph) }}</div>
+      <div class="block justify">{{ trim($paragraph) }}</div>
     @endforeach
   @endif
 

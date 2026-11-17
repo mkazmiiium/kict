@@ -168,6 +168,9 @@
     Please be informed that your appeal for readmission (with condition) has been approved in the
     Kulliyyah Executive Meeting No. {{ $readmissionLetter->meeting_number ?: '-' }}@if ($readmissionLetter->meeting_date) dated {{ $readmissionLetter->meeting_date->format('jS F Y') }}@endif.
     You are readmitted with condition in <strong>{{ $readmissionLetter->readmissionAcademicSession->label() }} *on {{ $readmissionLetter->readmissionCondition->name }}</strong>.
+    @if ($readmissionLetter->readmissionAcademicSession->start_date)
+      The semester will begin on <strong>{{ $readmissionLetter->readmissionAcademicSession->start_date->format('jS F Y') }}</strong>.
+    @endif
     You are required to fulfil the following conditions:
   </p>
 

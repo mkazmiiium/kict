@@ -2,8 +2,8 @@
     $proposal = $proposal ?? null;
 
     $scheduleRows = $proposal
-        ? $proposal->scheduleItems->map(fn ($row) => ['time' => $row->time, 'activity' => $row->activity])->all()
-        : [['time' => '', 'activity' => '']];
+        ? $proposal->scheduleItems->map(fn ($row) => ['date' => $row->date?->format('Y-m-d'), 'time' => $row->time, 'activity' => $row->activity])->all()
+        : [['date' => '', 'time' => '', 'activity' => '']];
 
     $committeeRows = $proposal
         ? $proposal->committees->map(fn ($row) => ['position' => $row->position, 'name' => $row->name, 'matric_no' => $row->matric_no, 'phone_no' => $row->phone_no])->all()
@@ -120,21 +120,29 @@
 <h6>5. Details of the Programme</h6>
 <div class="row">
   <div class="col-md-3 mb-6">
-    <label for="programme_date" class="form-label">Date</label>
+    <label for="programme_date" class="form-label">Start Date</label>
     <input type="date" id="programme_date" name="programme_date" class="form-control @error('programme_date') is-invalid @enderror" value="{{ old('programme_date', optional($proposal?->programme_date)->format('Y-m-d')) }}" />
     @error('programme_date')
       <div class="invalid-feedback d-block">{{ $message }}</div>
     @enderror
   </div>
   <div class="col-md-3 mb-6">
+    <label for="programme_end_date" class="form-label">End Date</label>
+    <input type="date" id="programme_end_date" name="programme_end_date" class="form-control @error('programme_end_date') is-invalid @enderror" value="{{ old('programme_end_date', optional($proposal?->programme_end_date)->format('Y-m-d')) }}" />
+    <div class="form-text">Leave blank for a one-day programme.</div>
+    @error('programme_end_date')
+      <div class="invalid-feedback d-block">{{ $message }}</div>
+    @enderror
+  </div>
+  <div class="col-md-6 mb-6">
     <label for="venue" class="form-label">Venue</label>
     <input type="text" id="venue" name="venue" class="form-control" value="{{ old('venue', $proposal->venue ?? '') }}" />
   </div>
-  <div class="col-md-3 mb-6">
+  <div class="col-md-6 mb-6">
     <label for="organizer" class="form-label">Organizer</label>
     <input type="text" id="organizer" name="organizer" class="form-control" value="{{ old('organizer', $proposal->organizer ?? "Information Communication Students' Society (ICTSS), KICT") }}" />
   </div>
-  <div class="col-md-3 mb-6">
+  <div class="col-md-6 mb-6">
     <label for="participants" class="form-label">Participants</label>
     <input type="text" id="participants" name="participants" class="form-control" value="{{ old('participants', $proposal->participants ?? '') }}" />
   </div>
@@ -145,6 +153,7 @@
   <table class="table table-bordered align-middle" id="schedule-table">
     <thead class="table-light">
       <tr>
+        <th class="schedule-date-col" style="width: 22%;">Date</th>
         <th style="width: 25%;">Time</th>
         <th>Activity / Programme</th>
         <th style="width: 40px;"></th>
@@ -153,6 +162,9 @@
     <tbody>
       @foreach ($scheduleRows as $index => $row)
         <tr>
+          <td class="schedule-date-col">
+            <select name="schedule[{{ $index }}][date]" class="form-select schedule-date" data-selected="{{ $row['date'] ?? '' }}"></select>
+          </td>
           <td><input type="text" name="schedule[{{ $index }}][time]" class="form-control" value="{{ $row['time'] }}" /></td>
           <td><input type="text" name="schedule[{{ $index }}][activity]" class="form-control" value="{{ $row['activity'] }}" /></td>
           <td class="text-center"><button type="button" class="btn btn-icon btn-sm btn-text-danger remove-row" title="Remove"><i class="icon-base bx bx-trash"></i></button></td>
@@ -458,6 +470,10 @@
           var newRow = lastRow.cloneNode(true);
           var newIndex = table.dataset.nextIndex;
           table.dataset.nextIndex = parseInt(newIndex, 10) + 1;
+          newRow.querySelectorAll('select').forEach(function (select, i) {
+            select.name = select.name.replace(/\[\d+\]/, '[' + newIndex + ']');
+            select.value = lastRow.querySelectorAll('select')[i].value;
+          });
           newRow.querySelectorAll('input').forEach(function (input) {
             if (input.name) {
               input.name = input.name.replace(/\[\d+\]/, '[' + newIndex + ']');
@@ -500,6 +516,57 @@
           }
         });
       });
+
+      // Agenda rows pick which programme day they belong to. The options are
+      // rebuilt from Start/End Date whenever either changes; for a one-day
+      // programme the Date column is hidden and every row saves the start date.
+      var startInput = document.getElementById('programme_date');
+      var endInput = document.getElementById('programme_end_date');
+      var dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      var monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      function programmeDays() {
+        if (!startInput.value) return [];
+        var start = new Date(startInput.value + 'T00:00:00');
+        var end = endInput.value ? new Date(endInput.value + 'T00:00:00') : start;
+        var days = [];
+        for (var d = new Date(start); d <= end && days.length < 31; d.setDate(d.getDate() + 1)) {
+          days.push(new Date(d));
+        }
+        return days;
+      }
+
+      function isoDate(d) {
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function refreshScheduleDates() {
+        var days = programmeDays();
+        var multiDay = days.length > 1;
+
+        document.querySelectorAll('#schedule-table .schedule-date-col').forEach(function (cell) {
+          cell.style.display = multiDay ? '' : 'none';
+        });
+
+        document.querySelectorAll('#schedule-table .schedule-date').forEach(function (select) {
+          var current = select.value || select.dataset.selected;
+          select.innerHTML = '';
+          days.forEach(function (d, i) {
+            var option = document.createElement('option');
+            option.value = isoDate(d);
+            option.textContent = 'Day ' + (i + 1) + ' – ' + dayNames[d.getDay()] + ', ' + d.getDate() + ' ' + monthNames[d.getMonth()];
+            select.appendChild(option);
+          });
+          if (current && select.querySelector('option[value="' + current + '"]')) {
+            select.value = current;
+          }
+          select.dataset.selected = '';
+        });
+      }
+
+      refreshScheduleDates();
+      startInput.addEventListener('change', refreshScheduleDates);
+      endInput.addEventListener('change', refreshScheduleDates);
 
       var noBudgetCheckbox = document.getElementById('no_budget_required');
       var budgetFields = document.getElementById('budget-fields');

@@ -15,6 +15,13 @@
     </div>
   </div>
 
+  @if (session('status'))
+    <div class="alert alert-success alert-dismissible" role="alert">
+      {{ session('status') }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  @endif
+
   <form action="{{ route('ddsdce.proposal-letters.invitation.update', $letter) }}" method="POST" class="card">
     @csrf
     @method('PUT')
@@ -38,17 +45,9 @@
           @enderror
         </div>
         <div class="col-md-4 mb-6">
-          <label for="signatory_id" class="form-label">Signatory</label>
-          <select id="signatory_id" name="signatory_id" class="form-select @error('signatory_id') is-invalid @enderror">
-            @foreach ($signatories as $signatory)
-              <option value="{{ $signatory->id }}" @selected((int) old('signatory_id', $letter->signatory_id) === $signatory->id)>
-                {{ $signatory->name }} — {{ $signatory->designation_en }}
-              </option>
-            @endforeach
-          </select>
-          @error('signatory_id')
-            <div class="invalid-feedback d-block">{{ $message }}</div>
-          @enderror
+          <label class="form-label">Signatory</label>
+          <input type="text" class="form-control" readonly value="{{ $dean ? $dean->name.' — '.$dean->designation_en : 'No Dean configured' }}" />
+          <div class="form-text">Invitation letters are always signed by the Dean. No signature image is attached — signed manually on the printed copy.</div>
         </div>
       </div>
 

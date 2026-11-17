@@ -9,10 +9,18 @@ class ProposalScheduleItem extends Model
 {
     protected $fillable = [
         'proposal_id',
+        'date',
         'time',
         'activity',
         'sort_order',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'date' => 'date',
+        ];
+    }
 
     public function proposal(): BelongsTo
     {

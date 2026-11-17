@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -70,6 +71,48 @@ class ProposalLetter extends Model
     public function appointmentContent(): array
     {
         return $this->content ?? $this->proposal->appointmentLetterDefaults();
+    }
+
+    /**
+     * Sponsorship letters carry their editable details in `content`; rows
+     * created before that column existed fall back to values derived from
+     * the proposal.
+     */
+    public function sponsorshipContent(): array
+    {
+        return $this->content ?? $this->proposal->sponsorshipLetterDefaults();
+    }
+
+    /**
+     * "12–18 October 2026" style programme dates, collapsing the shared
+     * month/year when the range stays within one. With $preposition it reads
+     * as part of a sentence ("on …" / "from …", as in the sponsorship letter);
+     * without, it suits a table cell (as in the approval letter).
+     */
+    public static function formatDateRange(?string $from, ?string $to, bool $preposition = true): ?string
+    {
+        if (! $from) {
+            return null;
+        }
+
+        $start = Carbon::parse($from);
+        $end = $to ? Carbon::parse($to) : $start;
+
+        if ($start->isSameDay($end)) {
+            return ($preposition ? 'on ' : '').$start->format('jS F Y');
+        }
+
+        $lead = $preposition ? 'from ' : '';
+
+        if ($start->isSameMonth($end)) {
+            return $lead.$start->format('j').'–'.$end->format('j F Y');
+        }
+
+        if ($start->isSameYear($end)) {
+            return $lead.$start->format('j F').' – '.$end->format('j F Y');
+        }
+
+        return $lead.$start->format('j F Y').' – '.$end->format('j F Y');
     }
 
     public function proposal(): BelongsTo

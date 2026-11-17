@@ -51,6 +51,9 @@
       width: 26pt;
       vertical-align: -3pt;
     }
+    .justify {
+      text-align: justify;
+    }
     .title {
       font-weight: bold;
       margin: 13pt 0 13pt;
@@ -144,7 +147,7 @@
 
   <div class="title">APPROVAL OF STUDENT’S PROGRAMME</div>
 
-  <div class="block">
+  <div class="block justify">
     We are delighted to inform you that the Kulliyyah has approved your proposal to organise the following programme:
   </div>
 
@@ -157,7 +160,7 @@
     <tr>
       <td class="lbl">Date</td>
       <td class="colon">:</td>
-      <td class="value">{{ ! empty($content['programme_date']) ? \Carbon\Carbon::parse($content['programme_date'])->format('jS F Y') : '-' }}</td>
+      <td class="value">{{ \App\Models\ProposalLetter::formatDateRange($content['programme_date'] ?? null, $content['programme_end_date'] ?? null, false) ?? '-' }}</td>
     </tr>
     <tr>
       <td class="lbl">Venue</td>
@@ -172,7 +175,7 @@
     @foreach ($content['conditions'] as $index => $condition)
       <tr>
         <td class="lbl">{{ chr(97 + $index) }})</td>
-        <td>{{ $condition }}</td>
+        <td class="justify">{{ $condition }}</td>
       </tr>
     @endforeach
   </table>

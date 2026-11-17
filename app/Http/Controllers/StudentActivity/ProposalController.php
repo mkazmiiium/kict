@@ -3,17 +3,20 @@
 namespace App\Http\Controllers\StudentActivity;
 
 use App\Http\Controllers\Concerns\HandlesProposalForm;
+use App\Http\Controllers\Concerns\HandlesProposalLetterPdf;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Proposal\StoreProposalRequest;
 use App\Http\Requests\Proposal\UpdateProposalRequest;
 use App\Models\Proposal;
 use App\Models\ProposalAttachment;
+use App\Models\ProposalLetter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class ProposalController extends Controller
 {
     use HandlesProposalForm;
+    use HandlesProposalLetterPdf;
 
     public function index(Request $request)
     {
@@ -133,6 +136,35 @@ class ProposalController extends Controller
 
         return redirect()->route('student-activity.proposal.index')
             ->with('status', "Proposal \"{$name}\" deleted.");
+    }
+
+    /**
+     * Read-only for ICTSS, and Approval Letter only — Sponsorship, Invitation
+     * and Appointment letters are DDSDCE's internal correspondence with third
+     * parties, not something ICTSS needs or should see. Approval is the one
+     * letter that concerns them directly (it's their event being approved).
+     */
+    public function letters(Proposal $proposal)
+    {
+        $proposal->load(['letters' => fn ($query) => $query->where('type', 'approval')]);
+
+        return view('student-activity.proposal.letters', [
+            'proposal' => $proposal,
+        ]);
+    }
+
+    public function letterViewPdf(ProposalLetter $proposalLetter)
+    {
+        abort_unless($proposalLetter->type === 'approval', 403);
+
+        return $this->buildLetterPdf($proposalLetter)->stream($this->letterPdfFilename($proposalLetter));
+    }
+
+    public function letterPrint(ProposalLetter $proposalLetter)
+    {
+        abort_unless($proposalLetter->type === 'approval', 403);
+
+        return $this->buildLetterPdf($proposalLetter)->download($this->letterPdfFilename($proposalLetter));
     }
 
     public function downloadAttachment(Proposal $proposal, ProposalAttachment $attachment)

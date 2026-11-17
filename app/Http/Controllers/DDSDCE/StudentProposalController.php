@@ -6,7 +6,6 @@ use App\Http\Controllers\Concerns\HandlesProposalForm;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StudentProposal\UpdateStudentProposalRequest;
 use App\Http\Requests\StudentProposal\UploadFinalProposalDocumentRequest;
-use App\Models\LetterType;
 use App\Models\Proposal;
 use App\Models\ProposalAttachment;
 use App\Models\ProposalLetter;
@@ -135,7 +134,7 @@ class StudentProposalController extends Controller
 
             $numbered = $numbering->generate(ProposalLetter::TYPES[$type]['code']);
 
-            $hasStructuredContent = in_array($type, ['approval', 'invitation', 'appointment'], true);
+            $hasStructuredContent = in_array($type, ['approval', 'invitation', 'appointment', 'sponsorship'], true);
 
             $attributes = [
                 'reference_no' => $numbered['reference_no'],
@@ -143,14 +142,15 @@ class StudentProposalController extends Controller
                 'date' => now(),
                 'body_text' => $hasStructuredContent
                     ? ''
-                    : "This is a dummy {$type} letter automatically generated for the approved proposal \"{$proposal->name}\", scheduled on ".($proposal->programme_date?->format('j F Y') ?? 'a date to be confirmed')." at ".($proposal->venue ?: 'a venue to be confirmed').", organized by {$proposal->organizer}.\n\nThis content is a placeholder and will be replaced with the actual letter wording.",
+                    : "This is a dummy {$type} letter automatically generated for the approved proposal \"{$proposal->name}\", scheduled on ".($proposal->programme_date?->format('j F Y') ?? 'a date to be confirmed').' at '.($proposal->venue ?: 'a venue to be confirmed').", organized by {$proposal->organizer}.\n\nThis content is a placeholder and will be replaced with the actual letter wording.",
                 'content' => match ($type) {
                     'approval' => $proposal->approvalLetterDefaults(),
                     'invitation' => $proposal->invitationLetterDefaults(),
-                    'appointment' => $proposal->appointmentLetterDefaults(),
+                    'appointment' => $proposal->appointmentLetterDefaults(toProgrammeManager: true),
+                    'sponsorship' => $proposal->sponsorshipLetterDefaults(),
                     default => null,
                 },
-                'signatory_id' => $type === 'appointment' ? $deanSignatoryId : $defaultSignatoryId,
+                'signatory_id' => in_array($type, ['appointment', 'invitation', 'sponsorship'], true) ? $deanSignatoryId : $defaultSignatoryId,
                 'updated_by' => $userId,
             ];
 

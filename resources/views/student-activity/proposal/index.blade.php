@@ -102,6 +102,9 @@
                   <a href="{{ route('student-activity.proposal.print', $proposal) }}" target="_blank" rel="noopener" class="btn btn-icon btn-sm btn-text-info" title="Print">
                     <i class="icon-base bx bx-printer"></i>
                   </a>
+                  <a href="{{ route('student-activity.proposal.letters', $proposal) }}" class="btn btn-icon btn-sm btn-text-warning" title="View Approval Letter">
+                    <i class="icon-base bx bx-envelope"></i>
+                  </a>
                   <form action="{{ route('student-activity.proposal.destroy', $proposal) }}" method="POST"
                     onsubmit="return confirm('Delete proposal {{ $proposal->name }}?');">
                     @csrf

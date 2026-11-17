@@ -1,26 +1,28 @@
 <?php
 
+use App\Http\Controllers\Administration\AcademicSessionController;
+use App\Http\Controllers\Administration\OffenseController;
+use App\Http\Controllers\Administration\ReadmissionConditionController;
 use App\Http\Controllers\Administration\StudentController;
 use App\Http\Controllers\Administration\UserController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\Administration\OffenseController;
 use App\Http\Controllers\DDSDCE\AppointmentLetterController;
 use App\Http\Controllers\DDSDCE\ApprovalLetterController;
 use App\Http\Controllers\DDSDCE\AttendanceLetterController;
-use App\Http\Controllers\DDSDCE\InvitationLetterController;
 use App\Http\Controllers\DDSDCE\CompletionLetterController;
 use App\Http\Controllers\DDSDCE\CounsellingRecordController;
 use App\Http\Controllers\DDSDCE\DashboardController;
 use App\Http\Controllers\DDSDCE\DisciplinaryController;
 use App\Http\Controllers\DDSDCE\DsuStudentController;
 use App\Http\Controllers\DDSDCE\ExpectedGraduationLetterController;
+use App\Http\Controllers\DDSDCE\InvitationLetterController;
 use App\Http\Controllers\DDSDCE\LoaLetterController;
 use App\Http\Controllers\DDSDCE\ProposalLetterController;
 use App\Http\Controllers\DDSDCE\ProvisionalRecordController;
 use App\Http\Controllers\DDSDCE\ReadmissionLetterController;
 use App\Http\Controllers\DDSDCE\ReinstateRecordController;
+use App\Http\Controllers\DDSDCE\SponsorshipLetterController;
 use App\Http\Controllers\DDSDCE\StudentProposalController;
-use App\Http\Controllers\Administration\ReadmissionConditionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StudentActivity\ProposalController;
 use Illuminate\Support\Facades\Route;
@@ -80,6 +82,9 @@ Route::middleware('auth')->group(function () {
                 Route::get('/{proposal}/view-pdf', [ProposalController::class, 'viewPdf'])->name('view-pdf');
                 Route::get('/{proposal}/print', [ProposalController::class, 'print'])->name('print');
                 Route::get('/{proposal}/attachments/{attachment}', [ProposalController::class, 'downloadAttachment'])->name('attachment');
+                Route::get('/{proposal}/letters', [ProposalController::class, 'letters'])->name('letters');
+                Route::get('/letters/{proposalLetter}/view-pdf', [ProposalController::class, 'letterViewPdf'])->name('letters.view-pdf');
+                Route::get('/letters/{proposalLetter}/print', [ProposalController::class, 'letterPrint'])->name('letters.print');
             });
         });
     });
@@ -205,12 +210,21 @@ Route::middleware('auth')->group(function () {
                     Route::put('/{proposalLetter}', [ApprovalLetterController::class, 'update'])->name('update');
                 });
 
+                Route::prefix('sponsorship')->name('sponsorship.')->group(function () {
+                    Route::get('/{proposalLetter}/edit', [SponsorshipLetterController::class, 'edit'])->name('edit');
+                    Route::put('/{proposalLetter}', [SponsorshipLetterController::class, 'update'])->name('update');
+                });
+
                 Route::prefix('invitation')->name('invitation.')->group(function () {
+                    Route::get('/create', [InvitationLetterController::class, 'create'])->name('create');
+                    Route::post('/{proposal}', [InvitationLetterController::class, 'store'])->name('store');
                     Route::get('/{proposalLetter}/edit', [InvitationLetterController::class, 'edit'])->name('edit');
                     Route::put('/{proposalLetter}', [InvitationLetterController::class, 'update'])->name('update');
                 });
 
                 Route::prefix('appointment')->name('appointment.')->group(function () {
+                    Route::get('/create', [AppointmentLetterController::class, 'create'])->name('create');
+                    Route::post('/{proposal}', [AppointmentLetterController::class, 'store'])->name('store');
                     Route::get('/{proposalLetter}/edit', [AppointmentLetterController::class, 'edit'])->name('edit');
                     Route::put('/{proposalLetter}', [AppointmentLetterController::class, 'update'])->name('update');
                 });
@@ -257,6 +271,16 @@ Route::middleware('auth')->group(function () {
                 Route::get('/{student}/edit', [StudentController::class, 'edit'])->name('edit');
                 Route::put('/{student}', [StudentController::class, 'update'])->name('update');
                 Route::delete('/{student}', [StudentController::class, 'destroy'])->name('destroy');
+            });
+
+            Route::prefix('academic-sessions')->name('academic-sessions.')->group(function () {
+                Route::get('/', [AcademicSessionController::class, 'index'])->name('index');
+                Route::get('/export-pdf', [AcademicSessionController::class, 'exportPdf'])->name('export-pdf');
+                Route::get('/create', [AcademicSessionController::class, 'create'])->name('create');
+                Route::post('/', [AcademicSessionController::class, 'store'])->name('store');
+                Route::get('/{academicSession}/edit', [AcademicSessionController::class, 'edit'])->name('edit');
+                Route::put('/{academicSession}', [AcademicSessionController::class, 'update'])->name('update');
+                Route::delete('/{academicSession}', [AcademicSessionController::class, 'destroy'])->name('destroy');
             });
         });
     });

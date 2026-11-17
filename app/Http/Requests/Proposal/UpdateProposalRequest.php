@@ -34,12 +34,14 @@ class UpdateProposalRequest extends FormRequest
             'impact_innovation' => ['nullable', 'string'],
             'impact_prosperity' => ['nullable', 'string'],
             'impact_trust' => ['nullable', 'string'],
-            'programme_date' => ['nullable', 'date'],
+            'programme_date' => ['nullable', 'required_with:programme_end_date', 'date'],
+            'programme_end_date' => ['nullable', 'date', 'after_or_equal:programme_date'],
             'venue' => ['nullable', 'string', 'max:255'],
             'organizer' => ['nullable', 'string', 'max:255'],
             'participants' => ['nullable', 'string'],
 
             'schedule' => ['nullable', 'array'],
+            'schedule.*.date' => ['nullable', 'date'],
             'schedule.*.time' => ['nullable', 'string', 'max:100'],
             'schedule.*.activity' => ['nullable', 'string', 'max:255'],
 

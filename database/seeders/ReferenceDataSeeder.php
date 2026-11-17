@@ -14,7 +14,6 @@ use App\Models\Signatory;
 use App\Models\SignatoryProposal;
 use App\Models\SocietyTerm;
 use App\Models\Student;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class ReferenceDataSeeder extends Seeder
@@ -100,6 +99,7 @@ class ReferenceDataSeeder extends Seeder
             [
                 'designation_en' => 'Dean',
                 'office' => 'Dean',
+                'signature_path' => 'assets/img/signature-dean.png',
             ]
         );
 

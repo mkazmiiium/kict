@@ -60,11 +60,12 @@
     <select id="readmission_academic_session_id" name="readmission_academic_session_id" class="form-select @error('readmission_academic_session_id') is-invalid @enderror" required>
       <option value="">Select semester…</option>
       @foreach ($sessionOptions as $session)
-        <option value="{{ $session->id }}" {{ (int) old('readmission_academic_session_id', $letter->readmission_academic_session_id ?? '') === $session->id ? 'selected' : '' }}>
+        <option value="{{ $session->id }}" data-start-date="{{ $session->start_date?->format('jS F Y') }}" {{ (int) old('readmission_academic_session_id', $letter->readmission_academic_session_id ?? '') === $session->id ? 'selected' : '' }}>
           {{ $session->label() }}
         </option>
       @endforeach
     </select>
+    <div class="form-text" id="readmission_start_date_hint"></div>
     @error('readmission_academic_session_id')
       <div class="invalid-feedback d-block">{{ $message }}</div>
     @enderror
@@ -174,6 +175,27 @@
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       const studentsData = @json($studentsForJs);
+
+      // Show the semester start date that the letter will quote.
+      const readmissionSessionSelect = document.getElementById('readmission_academic_session_id');
+      const startDateHint = document.getElementById('readmission_start_date_hint');
+
+      function updateStartDateHint() {
+        const option = readmissionSessionSelect.options[readmissionSessionSelect.selectedIndex];
+        if (!option || !option.value) {
+          startDateHint.textContent = '';
+          startDateHint.classList.remove('text-warning');
+          return;
+        }
+        const startDate = option.dataset.startDate;
+        startDateHint.textContent = startDate
+          ? `Semester begins on ${startDate} (shown in the letter).`
+          : 'No start date set for this semester — the letter will omit it. Set it under Administration → Academic Sessions.';
+        startDateHint.classList.toggle('text-warning', !startDate);
+      }
+
+      updateStartDateHint();
+      readmissionSessionSelect.addEventListener('change', updateStartDateHint);
 
       const studentSearch = document.getElementById('student_search');
       const studentIdInput = document.getElementById('student_id');

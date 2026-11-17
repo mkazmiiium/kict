@@ -7,11 +7,11 @@ return [
     | Current Academic Session
     |--------------------------------------------------------------------------
     |
-    | Used to calculate how many semesters a DSU student has completed since
-    | joining. Update these two values at the start of each new semester —
-    | via the ACADEMIC_CURRENT_YEAR / ACADEMIC_CURRENT_SEMESTER env vars, or
-    | by editing the defaults below. Only semesters 1 and 2 are counted;
-    | semester 3 (short semester) is excluded from the calculation.
+    | Fallback "current semester" for the DSU semesters-since-joining count.
+    | The current semester is normally derived from the start dates entered
+    | under Administration → Academic Sessions; these values are only used
+    | when no Semester 1/2 start date on or before today has been entered.
+    | Set via ACADEMIC_CURRENT_YEAR / ACADEMIC_CURRENT_SEMESTER.
     |
     */
 

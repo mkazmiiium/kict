@@ -15,7 +15,6 @@ class UpdateInvitationLetterRequest extends FormRequest
     {
         return [
             'date' => ['required', 'date'],
-            'signatory_id' => ['required', 'exists:signatories,id'],
             'recipient_salutation' => ['required', 'string', 'max:50'],
             'recipient_name' => ['required', 'string', 'max:255'],
             'recipient_position' => ['nullable', 'string', 'max:255'],

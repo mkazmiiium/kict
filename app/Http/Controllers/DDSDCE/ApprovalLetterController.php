@@ -44,6 +44,7 @@ class ApprovalLetterController extends Controller
                 'society_name' => $data['society_name'],
                 'programme_name' => $data['programme_name'],
                 'programme_date' => $data['programme_date'] ?? null,
+                'programme_end_date' => $data['programme_end_date'] ?? null,
                 'venue' => $data['venue'] ?? null,
                 'conditions' => $conditions,
             ],

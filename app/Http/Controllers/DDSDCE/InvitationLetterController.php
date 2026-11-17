@@ -2,23 +2,47 @@
 
 namespace App\Http\Controllers\DDSDCE;
 
+use App\Http\Controllers\Concerns\HandlesCreatableProposalLetters;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProposalLetter\UpdateInvitationLetterRequest;
+use App\Models\Proposal;
 use App\Models\ProposalLetter;
 use App\Models\Signatory;
+use Illuminate\Http\Request;
 
 class InvitationLetterController extends Controller
 {
+    use HandlesCreatableProposalLetters;
+
+    public function create(Request $request)
+    {
+        return $this->createSelectView($request, 'invitation');
+    }
+
+    public function store(Request $request, Proposal $proposal)
+    {
+        $letter = $this->storeLetterFor(
+            $proposal,
+            'invitation',
+            $proposal->invitationLetterDefaults(),
+            $this->deanSignatory()?->id,
+            $request->user()->id
+        );
+
+        return redirect()->route('ddsdce.proposal-letters.invitation.edit', $letter)
+            ->with('status', "New invitation letter {$letter->reference_no} created for \"{$proposal->name}\" — fill in the recipient and programme details below.");
+    }
+
     public function edit(ProposalLetter $proposalLetter)
     {
         abort_unless($proposalLetter->type === 'invitation', 404);
 
-        $proposalLetter->load('proposal');
+        $proposalLetter->load(['proposal', 'signatory']);
 
         return view('ddsdce.proposal-letters.invitation-edit', [
             'letter' => $proposalLetter,
             'content' => $proposalLetter->invitationContent(),
-            'signatories' => Signatory::where('is_active', true)->orderBy('id')->get(),
+            'dean' => $this->deanSignatory(),
         ]);
     }
 
@@ -28,9 +52,14 @@ class InvitationLetterController extends Controller
 
         $data = $request->validated();
 
+        // Invitation letters are always signed by the Dean — not a free
+        // choice on the form — so this is resolved server-side rather than
+        // trusted from the submitted field.
+        $deanId = $this->deanSignatory()?->id ?? $proposalLetter->signatory_id;
+
         $proposalLetter->update([
             'date' => $data['date'],
-            'signatory_id' => $data['signatory_id'],
+            'signatory_id' => $deanId,
             'content' => [
                 'recipient_salutation' => $data['recipient_salutation'],
                 'recipient_name' => $data['recipient_name'],
@@ -49,5 +78,10 @@ class InvitationLetterController extends Controller
 
         return redirect()->route('ddsdce.proposal-letters.invitation.index')
             ->with('status', "Invitation letter {$proposalLetter->reference_no} updated.");
+    }
+
+    private function deanSignatory(): ?Signatory
+    {
+        return Signatory::where('is_active', true)->where('designation_en', 'Dean')->first();
     }
 }

@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers\DDSDCE;
 
+use App\Http\Controllers\Concerns\HandlesProposalLetterPdf;
 use App\Http\Controllers\Controller;
 use App\Models\ProposalLetter;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 /**
  * One controller backs all 4 letter-type menus (Sponsorship, Invitation,
@@ -15,6 +14,8 @@ use Illuminate\Support\Str;
  */
 class ProposalLetterController extends Controller
 {
+    use HandlesProposalLetterPdf;
+
     public function index(Request $request, string $type)
     {
         $search = $request->get('search');
@@ -45,49 +46,13 @@ class ProposalLetterController extends Controller
     {
         abort_unless($proposalLetter->type === $type, 404);
 
-        return $this->buildPdf($proposalLetter)->stream($this->pdfFilename($proposalLetter));
+        return $this->buildLetterPdf($proposalLetter)->stream($this->letterPdfFilename($proposalLetter));
     }
 
     public function print(ProposalLetter $proposalLetter, string $type)
     {
         abort_unless($proposalLetter->type === $type, 404);
 
-        return $this->buildPdf($proposalLetter)->download($this->pdfFilename($proposalLetter));
-    }
-
-    private function buildPdf(ProposalLetter $proposalLetter)
-    {
-        $proposalLetter->load(['proposal', 'signatory']);
-
-        $view = match ($proposalLetter->type) {
-            'approval' => 'ddsdce.proposal-letters.approval-pdf',
-            'invitation' => 'ddsdce.proposal-letters.invitation-pdf',
-            'appointment' => 'ddsdce.proposal-letters.appointment-pdf',
-            default => 'ddsdce.proposal-letters.pdf',
-        };
-
-        $content = match ($proposalLetter->type) {
-            'approval' => $proposalLetter->approvalContent(),
-            'invitation' => $proposalLetter->invitationContent(),
-            'appointment' => $proposalLetter->appointmentContent(),
-            default => null,
-        };
-
-        $pdf = Pdf::loadView($view, [
-            'letter' => $proposalLetter,
-            'label' => ProposalLetter::TYPES[$proposalLetter->type]['label'],
-            'content' => $content,
-        ]);
-
-        $pdf->setEncryption('', config('pdf.password'), ['print' => true]);
-
-        return $pdf;
-    }
-
-    private function pdfFilename(ProposalLetter $proposalLetter): string
-    {
-        $reference = str_replace('/', '-', $proposalLetter->reference_no);
-
-        return $reference.'-'.Str::slug($proposalLetter->proposal->name).'.pdf';
+        return $this->buildLetterPdf($proposalLetter)->download($this->letterPdfFilename($proposalLetter));
     }
 }

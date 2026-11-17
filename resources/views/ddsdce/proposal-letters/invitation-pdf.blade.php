@@ -41,6 +41,9 @@
     .block {
       margin: 0 0 13pt;
     }
+    .justify {
+      text-align: justify;
+    }
     .title {
       font-weight: bold;
       margin: 13pt 0 13pt;
@@ -63,11 +66,11 @@
       display: inline-block;
     }
     .signature .signature-image-wrap {
-      margin-bottom: -28px;
+      margin-bottom: -20px;
       text-align: center;
     }
     .signature-image {
-      height: 110px;
+      height: 100px;
     }
     .signature .name {
       font-weight: bold;
@@ -116,11 +119,11 @@
 
   <div class="title">INVITATION AS SPEAKER FOR STUDENT PROGRAMME: {{ strtoupper($content['programme_title']) }}</div>
 
-  <div class="block">
+  <div class="block justify">
     May this letter reach you in the best of health and Iman by the grace of Allah Subhanahu Wata'ala.
   </div>
 
-  <div class="block">
+  <div class="block justify">
     We are pleased to invite you as speaker for {{ $content['programme_title'] }}@if (! empty($content['organizer'])) organised by {{ $content['organizer'] }}@endif.
   </div>
 
@@ -145,11 +148,11 @@
   </table>
 
   @if (! empty($content['description']))
-    <div class="block">{{ $content['description'] }}</div>
+    <div class="block justify">{{ $content['description'] }}</div>
   @endif
 
   @if (! empty($content['closing_note']))
-    <div class="block">{{ $content['closing_note'] }}</div>
+    <div class="block justify">{{ $content['closing_note'] }}</div>
   @endif
 
   <div class="block">

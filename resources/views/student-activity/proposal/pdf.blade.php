@@ -181,7 +181,7 @@
   <h2 class="section">5. DETAILS OF THE PROGRAMME</h2>
   <table class="plain-kv">
     <tr><td class="kv-label">Name of the programme</td><td class="kv-colon">:</td><td>{{ $proposal->name }}</td></tr>
-    <tr><td class="kv-label">Date</td><td class="kv-colon">:</td><td>{{ $proposal->programme_date?->format('d M Y') ?? '-' }}</td></tr>
+    <tr><td class="kv-label">Date</td><td class="kv-colon">:</td><td>{{ $proposal->programmeDateLabel() ?? '-' }}</td></tr>
     <tr><td class="kv-label">Venue</td><td class="kv-colon">:</td><td>{{ $proposal->venue ?: '-' }}</td></tr>
     <tr><td class="kv-label">Organizer</td><td class="kv-colon">:</td><td>{{ $proposal->organizer ?: '-' }}</td></tr>
     <tr><td class="kv-label">Participants</td><td class="kv-colon">:</td><td>{{ $proposal->participants ?: '-' }}</td></tr>
@@ -194,8 +194,13 @@
         <tr><th style="width: 25%;">TIME</th><th>ACTIVITY/PROGRAMME</th></tr>
       </thead>
       <tbody>
-        @foreach ($proposal->scheduleItems as $item)
-          <tr><td>{{ $item->time ?: '-' }}</td><td>{{ $item->activity }}</td></tr>
+        @foreach ($proposal->scheduleByDay() as $date => $items)
+          @if ($proposal->isMultiDay())
+            <tr><td colspan="2"><strong>DAY {{ $proposal->programmeDayNumber($date) }} – {{ $date ? strtoupper(\Carbon\Carbon::parse($date)->format('l, d M Y')) : '' }}</strong></td></tr>
+          @endif
+          @foreach ($items as $item)
+            <tr><td>{{ $item->time ?: '-' }}</td><td>{{ $item->activity }}</td></tr>
+          @endforeach
         @endforeach
       </tbody>
     </table>

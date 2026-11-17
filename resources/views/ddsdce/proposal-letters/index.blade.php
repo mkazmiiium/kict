@@ -29,6 +29,12 @@
           </button>
           @include('partials.per-page-select')
         </form>
+
+        @if (in_array($type, ['invitation', 'appointment']))
+          <a href="{{ route("ddsdce.proposal-letters.{$type}.create") }}" class="btn btn-primary text-nowrap">
+            <i class="icon-base bx bx-plus me-1"></i> Add New
+          </a>
+        @endif
       </div>
     </div>
 
@@ -62,6 +68,10 @@
                     </a>
                   @elseif ($type === 'invitation')
                     <a href="{{ route('ddsdce.proposal-letters.invitation.edit', $letter) }}" class="btn btn-icon btn-sm btn-text-primary" title="Edit">
+                      <i class="icon-base bx bx-edit"></i>
+                    </a>
+                  @elseif ($type === 'sponsorship')
+                    <a href="{{ route('ddsdce.proposal-letters.sponsorship.edit', $letter) }}" class="btn btn-icon btn-sm btn-text-primary" title="Edit">
                       <i class="icon-base bx bx-edit"></i>
                     </a>
                   @elseif ($type === 'appointment')

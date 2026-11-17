@@ -11,11 +11,27 @@
   </div>
 
   <div class="card">
-    <div class="card-header">
-      <h5 class="mb-0">{{ $proposal->name }}</h5>
-      <p class="mb-0 text-body-secondary small">
-        {{ $proposal->venue ?: '—' }} &middot; {{ $proposal->programme_date?->format('d M Y') ?? '—' }}
-      </p>
+    <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div>
+        <h5 class="mb-0">{{ $proposal->name }}</h5>
+        <p class="mb-0 text-body-secondary small">
+          {{ $proposal->venue ?: '—' }} &middot; {{ $proposal->programmeDateLabel() ?? '—' }}
+        </p>
+      </div>
+      <div class="d-flex gap-2">
+        <form action="{{ route('ddsdce.proposal-letters.invitation.store', $proposal) }}" method="POST">
+          @csrf
+          <button type="submit" class="btn btn-outline-primary btn-sm">
+            <i class="icon-base bx bx-plus me-1"></i> Invitation Letter
+          </button>
+        </form>
+        <form action="{{ route('ddsdce.proposal-letters.appointment.store', $proposal) }}" method="POST">
+          @csrf
+          <button type="submit" class="btn btn-outline-primary btn-sm">
+            <i class="icon-base bx bx-plus me-1"></i> Appointment Letter
+          </button>
+        </form>
+      </div>
     </div>
 
     <div class="table-responsive">
@@ -50,6 +66,10 @@
                     <a href="{{ route('ddsdce.proposal-letters.invitation.edit', $letter) }}" class="btn btn-icon btn-sm btn-text-primary" title="Edit">
                       <i class="icon-base bx bx-edit"></i>
                     </a>
+                  @elseif ($letter->type === 'sponsorship')
+                    <a href="{{ route('ddsdce.proposal-letters.sponsorship.edit', $letter) }}" class="btn btn-icon btn-sm btn-text-primary" title="Edit">
+                      <i class="icon-base bx bx-edit"></i>
+                    </a>
                   @elseif ($letter->type === 'appointment')
                     <a href="{{ route('ddsdce.proposal-letters.appointment.edit', $letter) }}" class="btn btn-icon btn-sm btn-text-primary" title="Edit">
                       <i class="icon-base bx bx-edit"></i>
@@ -61,7 +81,7 @@
           @empty
             <tr>
               <td colspan="4" class="text-center text-body-secondary py-6">
-                No letters generated yet for this proposal. Letters are generated automatically when the proposal is accepted with the corresponding letter types ticked.
+                No letters yet. Sponsorship, Invitation, Appointment and Approval letters are generated automatically when the proposal is accepted with their checkboxes ticked — or use the buttons above to add an Invitation or Appointment letter directly.
               </td>
             </tr>
           @endforelse

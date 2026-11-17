@@ -10,6 +10,14 @@
         'kulliyyah' => $student->department->kulliyyah->name_en ?? '—',
     ]);
 
+    // Start date of every session (keyed "semester|academic_year") so the
+    // remarks can quote the academic-calendar date of the resume semester.
+    $sessionStartDates = $academicSessions
+        ->filter(fn ($session) => $session->start_date)
+        ->mapWithKeys(fn ($session) => [
+            "{$session->semester}|{$session->academic_year}" => $session->start_date->format('Y-m-d'),
+        ]);
+
     // Leave Semester is only ever recent — limit the list to the most recent
     // sessions, but keep whatever an existing letter already has selected
     // even if it has since fallen out of that recent window.
@@ -213,6 +221,7 @@
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       const studentsData = @json($studentsForJs);
+      const sessionStartDates = @json((object) $sessionStartDates->all());
 
       const studentSearch = document.getElementById('student_search');
       const studentIdInput = document.getElementById('student_id');
@@ -222,7 +231,6 @@
       const reasonTypeSelect = document.getElementById('reason_type');
       const otherReasonNoteWrap = document.getElementById('other_reason_note_wrap');
       const leaveSessionSelect = document.getElementById('leave_academic_session_id');
-      const dateInput = document.getElementById('date');
       const remarksTextarea = document.getElementById('remarks');
       const isEditMode = {{ $letter ? 'true' : 'false' }};
 
@@ -310,22 +318,23 @@
         return n + (suffixes[(v - 20) % 10] || suffixes[v] || suffixes[0]);
       }
 
-      function nextSemesterLabel(semester, academicYear) {
+      // Semester the student resumes in: Sem 1 → Sem 2 of the same year,
+      // otherwise → Sem 1 of the following academic year.
+      function nextSemester(semester, academicYear) {
         const [startYear, endYear] = academicYear.split('/').map(Number);
 
         if (semester === 1) {
-          return `Semester 2, ${startYear}/${endYear}`;
+          return { semester: 2, academicYear: `${startYear}/${endYear}` };
         }
 
-        return `Semester 1, ${startYear + 1}/${endYear + 1}`;
+        return { semester: 1, academicYear: `${startYear + 1}/${endYear + 1}` };
       }
 
-      function formatDatePlusTwoMonths(dateValue) {
+      function formatLongDate(dateValue) {
         if (!dateValue) return '';
         const [year, month, day] = dateValue.split('-').map(Number);
-        const date = new Date(year, month - 1 + 2, day);
         const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-        return `${ordinal(date.getDate())} ${months[date.getMonth()]} ${date.getFullYear()}`;
+        return `${ordinal(day)} ${months[month - 1]} ${year}`;
       }
 
       let lastAutoRemarks = remarksTextarea.value;
@@ -337,17 +346,19 @@
         if (remarksTextarea.value !== lastAutoRemarks && remarksTextarea.value.trim() !== '') return;
 
         const option = leaveSessionSelect.options[leaveSessionSelect.selectedIndex];
-        if (!option || !option.value || !dateInput.value) return;
+        if (!option || !option.value) return;
 
-        const nextSemester = nextSemesterLabel(Number(option.dataset.semester), option.dataset.academicYear);
-        const resumeDate = formatDatePlusTwoMonths(dateInput.value);
+        const resume = nextSemester(Number(option.dataset.semester), option.dataset.academicYear);
+        const resumeLabel = `Semester ${resume.semester}, ${resume.academicYear}`;
+        const startDate = sessionStartDates[`${resume.semester}|${resume.academicYear}`];
+        // Flag a missing calendar date loudly rather than guessing one.
+        const resumeDate = startDate ? formatLongDate(startDate) : '[START DATE NOT SET]';
 
-        lastAutoRemarks = `You are required to resume your studies in ${nextSemester}, which will begin on ${resumeDate}. Failing to register during the registration period will result in the termination of your studies.`;
+        lastAutoRemarks = `You are required to resume your studies in ${resumeLabel}, which will begin on ${resumeDate}. Failing to register during the registration period will result in the termination of your studies.`;
         remarksTextarea.value = lastAutoRemarks;
       }
 
       leaveSessionSelect.addEventListener('change', updateDefaultRemarks);
-      dateInput.addEventListener('change', updateDefaultRemarks);
     });
   </script>
 @endpush

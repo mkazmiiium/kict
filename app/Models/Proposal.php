@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -49,6 +51,7 @@ class Proposal extends Model
         'impact_prosperity',
         'impact_trust',
         'programme_date',
+        'programme_end_date',
         'venue',
         'organizer',
         'participants',
@@ -87,6 +90,7 @@ class Proposal extends Model
             'financial_implication_amount' => 'decimal:2',
             'final_document_uploaded_at' => 'datetime',
             'programme_date' => 'date',
+            'programme_end_date' => 'date',
             'prepared_by_date' => 'date',
         ];
     }
@@ -99,6 +103,70 @@ class Proposal extends Model
     public function scheduleItems(): HasMany
     {
         return $this->hasMany(ProposalScheduleItem::class)->orderBy('sort_order');
+    }
+
+    /**
+     * The last day of the programme — the end date when it runs over several
+     * days, otherwise the start date (a one-day programme leaves it blank).
+     */
+    public function programmeEndDate(): ?Carbon
+    {
+        return $this->programme_end_date ?? $this->programme_date;
+    }
+
+    public function isMultiDay(): bool
+    {
+        return $this->programme_date && $this->programmeEndDate()->gt($this->programme_date);
+    }
+
+    /**
+     * Every calendar day the programme runs, start to end inclusive — used to
+     * label the agenda's day groups.
+     */
+    public function programmeDays(): array
+    {
+        if (! $this->programme_date) {
+            return [];
+        }
+
+        return collect(CarbonPeriod::create($this->programme_date, $this->programmeEndDate()))
+            ->map(fn (Carbon $day) => $day->copy())
+            ->all();
+    }
+
+    /**
+     * "12 Oct 2026" for a one-day programme, "12 Oct 2026 – 18 Oct 2026"
+     * otherwise.
+     */
+    public function programmeDateLabel(string $format = 'd M Y'): ?string
+    {
+        if (! $this->programme_date) {
+            return null;
+        }
+
+        return $this->isMultiDay()
+            ? $this->programme_date->format($format).' – '.$this->programmeEndDate()->format($format)
+            : $this->programme_date->format($format);
+    }
+
+    /**
+     * 1-based position of a date within the programme ("Day 2"), counted from
+     * the start date so a day with no agenda rows doesn't shift the rest.
+     */
+    public function programmeDayNumber(string $date): int
+    {
+        return (int) $this->programme_date->copy()->startOfDay()->diffInDays(Carbon::parse($date)->startOfDay()) + 1;
+    }
+
+    /**
+     * Agenda rows grouped by programme day, in date order. Rows without a
+     * date (saved before agenda rows carried one) fall under the first day.
+     */
+    public function scheduleByDay()
+    {
+        return $this->scheduleItems
+            ->groupBy(fn ($item) => ($item->date ?? $this->programme_date)?->format('Y-m-d') ?? '')
+            ->sortKeys();
     }
 
     public function committees(): HasMany
@@ -147,14 +215,22 @@ class Proposal extends Model
     }
 
     /**
+     * The committee member whose position names them as manager ("Program
+     * Manager" / "Programme Manager"), if the committee list has one.
+     */
+    public function programmeManager(): ?ProposalCommittee
+    {
+        return $this->committees->first(fn ($c) => stripos((string) $c->position, 'manager') !== false);
+    }
+
+    /**
      * Initial content for an approval letter, taken from this proposal's own
      * tables. The recipient is the committee's Programme Manager, and the
      * STADD Trust Fund amount comes from the expenditure subtotal.
      */
     public function approvalLetterDefaults(): array
     {
-        $recipient = $this->committees->first(fn ($c) => stripos((string) $c->position, 'manager') !== false)
-            ?? $this->committees->first();
+        $recipient = $this->programmeManager() ?? $this->committees->first();
 
         $staddAmount = collect($this->sourceOfFundsRows())->firstWhere('category', 'stadd_trust_fund')['amount'] ?? 0;
 
@@ -165,6 +241,7 @@ class Proposal extends Model
             'society_name' => "Information Communication Students' Society, ICTSS",
             'programme_name' => $this->name,
             'programme_date' => $this->programme_date?->format('Y-m-d'),
+            'programme_end_date' => $this->programmeEndDate()?->format('Y-m-d'),
             'venue' => $this->venue,
             'conditions' => [
                 'Appointment of Deputy Dean SDCE as advisor.',
@@ -202,22 +279,51 @@ class Proposal extends Model
     }
 
     /**
+     * Initial content for a sponsorship letter — the Dean's approval for
+     * ICTSS to seek sponsorship, addressed to the Deputy Dean SDCE as the
+     * advisor. Programme, dates and venue come from this proposal.
+     */
+    public function sponsorshipLetterDefaults(): array
+    {
+        $deputyDean = Signatory::where('is_active', true)
+            ->where('designation_en', 'Deputy Dean (Student Development and Community Engagement)')
+            ->first();
+
+        return [
+            'recipient_salutation' => 'Dr',
+            'recipient_name' => $deputyDean?->name ?? '',
+            'recipient_lines' => "Deputy Dean Student Development and Community Engagement\nKulliyyah of Information and Communication Technology",
+            'society_name' => "Information Communication Technology Students' Society (ICTSS)",
+            'programme_title' => $this->name,
+            'date_from' => $this->programme_date?->format('Y-m-d'),
+            'date_to' => $this->programmeEndDate()?->format('Y-m-d'),
+            'venue' => $this->venue ?: 'the Kulliyyah of Information and Communication Technology (KICT), International Islamic University Malaysia (IIUM)',
+            'terms' => 'This approval is granted solely for the purpose of securing sponsorship to support the implementation of the programme. All sponsorship activities shall be conducted in accordance with the procedure and guidelines of sponsorship stipulated in the Guidelines and Procedures on Student Activities.',
+            'cc_line' => 'Deputy Director, KICT',
+        ];
+    }
+
+    /**
      * Initial content for an appointment letter. Covers both variants —
      * Programme Manager and Accompanying Lecturer — since DDSDCE picks
      * which one applies when editing; programme/venue/date come from this
-     * proposal, the appointee has no record in the system so starts blank.
+     * proposal. The letter generated on approval is addressed to the
+     * committee's Programme Manager; ones added later start blank, since
+     * they're for other appointees (e.g. an accompanying lecturer).
      */
-    public function appointmentLetterDefaults(): array
+    public function appointmentLetterDefaults(bool $toProgrammeManager = false): array
     {
+        $manager = $toProgrammeManager ? $this->programmeManager() : null;
+
         return [
             'appointment_type' => 'programme_manager',
-            'recipient_salutation' => 'Dr',
-            'recipient_name' => '',
+            'recipient_salutation' => $manager ? 'Br/Sr' : 'Dr',
+            'recipient_name' => $manager?->name ?? '',
             'recipient_lines' => "Kulliyyah of Information and Communication Technology\nInternational Islamic University Malaysia",
             'programme_title' => $this->name,
             'venue' => $this->venue,
             'effective_from' => $this->programme_date?->format('Y-m-d'),
-            'effective_to' => $this->programme_date?->format('Y-m-d'),
+            'effective_to' => $this->programmeEndDate()?->format('Y-m-d'),
             'event_date' => $this->programme_date?->format('Y-m-d'),
             'participant_count' => $this->participants,
             'notes' => self::appointmentNotesDefaults()['programme_manager'],

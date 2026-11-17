@@ -21,7 +21,7 @@
     <div class="card-header">
       <h5 class="mb-0">{{ $proposal->name }}</h5>
       <p class="mb-0 text-body-secondary small">
-        {{ $proposal->venue ?: '—' }} &middot; {{ $proposal->programme_date?->format('d M Y') ?? '—' }}
+        {{ $proposal->venue ?: '—' }} &middot; {{ $proposal->programmeDateLabel() ?? '—' }}
       </p>
     </div>
     <div class="card-body">

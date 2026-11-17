@@ -26,7 +26,7 @@
         <dd class="col-sm-9">{{ $proposal->societyTerm->term ?? '—' }}</dd>
 
         <dt class="col-sm-3">Date</dt>
-        <dd class="col-sm-9">{{ $proposal->programme_date?->format('d M Y') ?? '—' }}</dd>
+        <dd class="col-sm-9">{{ $proposal->programmeDateLabel() ?? '—' }}</dd>
 
         <dt class="col-sm-3">Venue</dt>
         <dd class="col-sm-9">{{ $proposal->venue ?: '—' }}</dd>
@@ -67,8 +67,15 @@
           <tr><th>Time</th><th>Activity</th></tr>
         </thead>
         <tbody>
-          @forelse ($proposal->scheduleItems as $item)
-            <tr><td>{{ $item->time ?: '—' }}</td><td>{{ $item->activity }}</td></tr>
+          @forelse ($proposal->scheduleByDay() as $date => $items)
+            @if ($proposal->isMultiDay())
+              <tr class="table-light">
+                <td colspan="2" class="fw-medium">Day {{ $proposal->programmeDayNumber($date) }} – {{ $date ? \Carbon\Carbon::parse($date)->format('l, d M Y') : '' }}</td>
+              </tr>
+            @endif
+            @foreach ($items as $item)
+              <tr><td>{{ $item->time ?: '—' }}</td><td>{{ $item->activity }}</td></tr>
+            @endforeach
           @empty
             <tr><td colspan="2" class="text-center text-body-secondary py-4">No schedule items.</td></tr>
           @endforelse

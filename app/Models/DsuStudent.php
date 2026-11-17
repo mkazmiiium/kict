@@ -50,7 +50,7 @@ class DsuStudent extends Model
     /**
      * Number of semesters completed since joining, counting only semester 1
      * and semester 2 of each academic year (semester 3 — the short semester
-     * — is excluded), up through the configured "current" semester. This is
+     * — is excluded), up through the current semester. This is
      * intentionally computed on the fly rather than stored, since it changes
      * every time a new semester begins.
      */
@@ -64,8 +64,11 @@ class DsuStudent extends Model
 
         $joinedIndex = ((int) substr($joined->academic_year, 0, 4)) * 2 + ($joined->semester - 1);
 
-        $currentYear = (int) substr(config('academic.current_year'), 0, 4);
-        $currentSemester = config('academic.current_semester');
+        // Prefer the academic calendar (Administration → Academic Sessions);
+        // fall back to config/academic.php until start dates are entered.
+        $current = AcademicSession::currentRegular();
+        $currentYear = (int) substr($current?->academic_year ?? config('academic.current_year'), 0, 4);
+        $currentSemester = $current?->semester ?? (int) config('academic.current_semester');
         $currentIndex = $currentYear * 2 + ($currentSemester - 1);
 
         return max(0, $currentIndex - $joinedIndex + 1);

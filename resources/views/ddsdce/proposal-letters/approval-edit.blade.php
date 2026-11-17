@@ -15,6 +15,13 @@
     </div>
   </div>
 
+  @if (session('status'))
+    <div class="alert alert-success alert-dismissible" role="alert">
+      {{ session('status') }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  @endif
+
   <form action="{{ route('ddsdce.proposal-letters.approval.update', $letter) }}" method="POST" class="card">
     @csrf
     @method('PUT')
@@ -87,11 +94,22 @@
             <div class="invalid-feedback">{{ $message }}</div>
           @enderror
         </div>
-        <div class="col-md-4 mb-6">
-          <label for="programme_date" class="form-label">Programme Date</label>
+        <div class="col-md-3 mb-6">
+          <label for="programme_date" class="form-label">Start Date</label>
           <input type="date" id="programme_date" name="programme_date" class="form-control @error('programme_date') is-invalid @enderror" value="{{ old('programme_date', $content['programme_date']) }}" />
+          @error('programme_date')
+            <div class="invalid-feedback">{{ $message }}</div>
+          @enderror
         </div>
-        <div class="col-md-8 mb-6">
+        <div class="col-md-3 mb-6">
+          <label for="programme_end_date" class="form-label">End Date</label>
+          <input type="date" id="programme_end_date" name="programme_end_date" class="form-control @error('programme_end_date') is-invalid @enderror" value="{{ old('programme_end_date', $content['programme_end_date'] ?? null) }}" />
+          <div class="form-text">Leave blank for a one-day programme.</div>
+          @error('programme_end_date')
+            <div class="invalid-feedback">{{ $message }}</div>
+          @enderror
+        </div>
+        <div class="col-md-6 mb-6">
           <label for="venue" class="form-label">Venue</label>
           <input type="text" id="venue" name="venue" class="form-control" value="{{ old('venue', $content['venue']) }}" />
         </div>

@@ -214,6 +214,13 @@
           <div class="text-truncate">Students</div>
         </a>
       </li>
+
+      <li class="menu-item {{ request()->routeIs('administration.academic-sessions.*') ? 'active' : '' }}">
+        <a href="{{ route('administration.academic-sessions.index') }}" class="menu-link">
+          <i class="menu-icon tf-icons bx bx-calendar"></i>
+          <div class="text-truncate">Academic Sessions</div>
+        </a>
+      </li>
     @endif
 
     @if ($canSeeUsers)

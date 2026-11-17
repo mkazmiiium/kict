@@ -156,7 +156,7 @@
 
   @php
     $gender = $loaLetter->student->gender;
-    $salutationTitle = $gender === 'female' ? 'Sr.' : 'Br.';
+    $salutationTitle = $gender === 'female' ? 'SR.' : 'BR.';
   @endphp
 
   <div class="addressee">

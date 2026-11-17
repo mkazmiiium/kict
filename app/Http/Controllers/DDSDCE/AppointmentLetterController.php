@@ -2,13 +2,37 @@
 
 namespace App\Http\Controllers\DDSDCE;
 
+use App\Http\Controllers\Concerns\HandlesCreatableProposalLetters;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProposalLetter\UpdateAppointmentLetterRequest;
+use App\Models\Proposal;
 use App\Models\ProposalLetter;
 use App\Models\Signatory;
+use Illuminate\Http\Request;
 
 class AppointmentLetterController extends Controller
 {
+    use HandlesCreatableProposalLetters;
+
+    public function create(Request $request)
+    {
+        return $this->createSelectView($request, 'appointment');
+    }
+
+    public function store(Request $request, Proposal $proposal)
+    {
+        $letter = $this->storeLetterFor(
+            $proposal,
+            'appointment',
+            $proposal->appointmentLetterDefaults(),
+            $this->deanSignatory()?->id,
+            $request->user()->id
+        );
+
+        return redirect()->route('ddsdce.proposal-letters.appointment.edit', $letter)
+            ->with('status', "New appointment letter {$letter->reference_no} created for \"{$proposal->name}\" — fill in the appointee and programme details below.");
+    }
+
     public function edit(ProposalLetter $proposalLetter)
     {
         abort_unless($proposalLetter->type === 'appointment', 404);

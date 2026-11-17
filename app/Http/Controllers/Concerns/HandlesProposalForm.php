@@ -53,6 +53,7 @@ trait HandlesProposalForm
             'impact_prosperity' => $data['impact_prosperity'] ?? null,
             'impact_trust' => $data['impact_trust'] ?? null,
             'programme_date' => $data['programme_date'] ?? null,
+            'programme_end_date' => $data['programme_end_date'] ?? null,
             'venue' => $data['venue'] ?? null,
             'organizer' => $data['organizer'] ?? null,
             'participants' => $data['participants'] ?? null,
@@ -75,12 +76,17 @@ trait HandlesProposalForm
     {
         $proposal->scheduleItems()->delete();
 
+        $isMultiDay = $proposal->isMultiDay();
+
         foreach (array_values($rows) as $index => $row) {
             if (empty($row['activity'])) {
                 continue;
             }
 
             $proposal->scheduleItems()->create([
+                // A one-day programme hides the agenda's date column, so rows
+                // arrive without a date — they belong to the start date.
+                'date' => $isMultiDay ? ($row['date'] ?? $proposal->programme_date) : $proposal->programme_date,
                 'time' => $row['time'] ?? null,
                 'activity' => $row['activity'],
                 'sort_order' => $index,
