@@ -166,7 +166,7 @@
   </div>
 
   <p>Assalamualaikum wrt. wbt.</p>
-  <p>Dear {{ $salutationTitle }},</p>
+  <p>Dear {{ ucfirst(strtolower($salutationTitle)) }},</p>
 
   <div class="title">APPEAL FOR LEAVE OF ABSENCE FOR {{ strtoupper($loaLetter->leaveAcademicSession->label()) }}</div>
 
