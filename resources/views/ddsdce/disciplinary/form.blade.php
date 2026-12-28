@@ -7,7 +7,9 @@
         'program' => $student->program->name_en ?? '—',
         'department' => $student->department->name_en ?? '—',
         'kulliyyah' => $student->department->kulliyyah->name_en ?? '—',
+        'email' => $student->email,
     ]);
+    $emailValue = old('email', $record ? $record->recipientEmail() : '');
 @endphp
 
 <div class="row">
@@ -48,6 +50,26 @@
     <input type="text" id="kulliyyah_preview" class="form-control" readonly
       value="{{ $record->student->department->kulliyyah->name_en ?? '' }}" />
   </div>
+
+  <div class="col-md-6 mb-6">
+    <label for="email" class="form-label">Student Email <span class="text-body-secondary">(notice is sent here)</span></label>
+    <input
+      type="email"
+      id="email"
+      name="email"
+      class="form-control @error('email') is-invalid @enderror"
+      placeholder="Auto-filled from the student's record — edit if needed"
+      value="{{ $emailValue }}" />
+    <div id="email_warning" class="form-text text-warning" style="{{ $emailValue ? 'display: none;' : '' }}">
+      <i class="icon-base bx bx-error"></i>
+      No email address — the student will <strong>not</strong> be notified. Enter one to send the notice.
+    </div>
+    @error('email')
+      <div class="invalid-feedback d-block">{{ $message }}</div>
+    @enderror
+  </div>
+
+  <div class="w-100"></div>
 
   <div class="col-md-4 mb-6">
     <label for="date" class="form-label">Date</label>
@@ -162,8 +184,8 @@
 
 @unless ($record)
   <div class="alert alert-info">
-    Saving will automatically email the student a notice giving them 14 days to visit the DDSDCE
-    Office, if an email address is on file for them.
+    Saving will email the student a notice, with the photos attached, giving them 14 days to visit
+    the DDSDCE Office.
   </div>
 @endunless
 
@@ -266,7 +288,28 @@
         programPreview.value = student ? student.program : '';
         departmentPreview.value = student ? student.department : '';
         kulliyyahPreview.value = student ? student.kulliyyah : '';
+        fillEmail(student);
       }
+
+      // Pre-fill the email from the student's record, unless staff have
+      // typed a different address themselves.
+      const emailInput = document.getElementById('email');
+      const emailWarning = document.getElementById('email_warning');
+      let lastAutoEmail = emailInput.value;
+
+      function fillEmail(student) {
+        if (emailInput.value.trim() === '' || emailInput.value === lastAutoEmail) {
+          lastAutoEmail = student && student.email ? student.email : '';
+          emailInput.value = lastAutoEmail;
+        }
+        toggleEmailWarning();
+      }
+
+      function toggleEmailWarning() {
+        emailWarning.style.display = emailInput.value.trim() === '' ? '' : 'none';
+      }
+
+      emailInput.addEventListener('input', toggleEmailWarning);
 
       const photosInput = document.getElementById('photos');
       if (photosInput) {

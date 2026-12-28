@@ -179,7 +179,7 @@ Route::middleware('auth')->group(function () {
                 Route::put('/{disciplinaryRecord}', [DisciplinaryController::class, 'update'])->name('update');
                 Route::delete('/{disciplinaryRecord}', [DisciplinaryController::class, 'destroy'])->name('destroy');
                 Route::post('/{disciplinaryRecord}/cancel', [DisciplinaryController::class, 'cancel'])->name('cancel');
-                Route::post('/{disciplinaryRecord}/escalate', [DisciplinaryController::class, 'escalate'])->name('escalate');
+                Route::post('/{disciplinaryRecord}/resend-notice', [DisciplinaryController::class, 'resendNotice'])->name('resend-notice');
                 Route::delete('/{disciplinaryRecord}/photos/{photo}', [DisciplinaryController::class, 'destroyPhoto'])->name('photos.destroy');
             });
 

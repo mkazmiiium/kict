@@ -37,4 +37,12 @@ class Student extends Model
     {
         return $this->belongsTo(Department::class);
     }
+
+    /**
+     * "Br." / "Sr." form used to greet the student in emails ("Dear Br.,").
+     */
+    public function salutationTitle(): string
+    {
+        return $this->gender === 'female' ? 'Sr.' : 'Br.';
+    }
 }

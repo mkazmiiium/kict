@@ -37,6 +37,13 @@
     </div>
   @endif
 
+  @if (session('warning'))
+    <div class="alert alert-warning alert-dismissible" role="alert">
+      <i class="icon-base bx bx-error me-1"></i>{{ session('warning') }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  @endif
+
   @if (session('error'))
     <div class="alert alert-danger alert-dismissible" role="alert">
       {{ session('error') }}
@@ -56,7 +63,6 @@
             <option value="">All statuses</option>
             <option value="pending" {{ $status === 'pending' ? 'selected' : '' }}>Pending</option>
             <option value="cancelled" {{ $status === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
-            <option value="escalated" {{ $status === 'escalated' ? 'selected' : '' }}>Escalated</option>
           </select>
           <input
             type="text"

@@ -11,6 +11,7 @@ use App\Models\DisciplinaryRecord;
 use App\Models\DisciplinaryRecordPhoto;
 use App\Models\Offense;
 use App\Models\Student;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -137,6 +138,7 @@ class DisciplinaryController extends Controller
 
         $record = DisciplinaryRecord::create([
             'student_id' => $data['student_id'],
+            'email' => $data['email'] ?? null,
             'date' => $data['date'],
             'offense_id' => $data['offense_id'] ?? null,
             'location' => $data['location'],
@@ -148,10 +150,13 @@ class DisciplinaryController extends Controller
         ]);
 
         $this->storePhotos($record, $request->file('photos', []));
-        $this->sendNotice($record);
 
-        return redirect()->route('ddsdce.disciplinary.index')
-            ->with('status', "Disciplinary record for {$record->student->name} created.");
+        return $this->redirectWithNoticeResult(
+            redirect()->route('ddsdce.disciplinary.show', $record),
+            $record,
+            "Disciplinary record for {$record->student->name} created.",
+            $this->sendNotice($record),
+        );
     }
 
     public function show(DisciplinaryRecord $disciplinaryRecord)
@@ -177,6 +182,7 @@ class DisciplinaryController extends Controller
 
         $disciplinaryRecord->update([
             'student_id' => $data['student_id'],
+            'email' => $data['email'] ?? null,
             'date' => $data['date'],
             'offense_id' => $data['offense_id'] ?? null,
             'location' => $data['location'],
@@ -186,8 +192,16 @@ class DisciplinaryController extends Controller
 
         $this->storePhotos($disciplinaryRecord, $request->file('photos', []));
 
-        return redirect()->route('ddsdce.disciplinary.index')
-            ->with('status', "Disciplinary record for {$disciplinaryRecord->student->name} updated.");
+        $message = "Disciplinary record for {$disciplinaryRecord->student->name} updated.";
+        $redirect = redirect()->route('ddsdce.disciplinary.show', $disciplinaryRecord);
+
+        // The notice never went out (no address at the time, or sending
+        // failed) — send it now that the record may have an address.
+        if ($disciplinaryRecord->status === 'pending' && ! $disciplinaryRecord->notified_at) {
+            return $this->redirectWithNoticeResult($redirect, $disciplinaryRecord, $message, $this->sendNotice($disciplinaryRecord));
+        }
+
+        return $redirect->with('status', $message);
     }
 
     public function destroyPhoto(DisciplinaryRecord $disciplinaryRecord, DisciplinaryRecordPhoto $photo)
@@ -224,40 +238,32 @@ class DisciplinaryController extends Controller
             'updated_by' => $request->user()->id,
         ]);
 
-        $this->sendCancellation($disciplinaryRecord);
+        $result = $this->sendCancellation($disciplinaryRecord);
+        $name = $disciplinaryRecord->student->name;
+        $redirect = redirect()->route('ddsdce.disciplinary.show', $disciplinaryRecord);
 
-        return redirect()->route('ddsdce.disciplinary.index')
-            ->with('status', "Disciplinary record for {$disciplinaryRecord->student->name} cancelled — student notified.");
+        return match ($result) {
+            'sent' => $redirect->with('status', "Disciplinary record for {$name} cancelled — closure email sent to {$disciplinaryRecord->recipientEmail()}."),
+            'no_email' => $redirect->with('status', "Disciplinary record for {$name} cancelled.")
+                ->with('warning', 'No email address on this record — the student was NOT sent the closure email.'),
+            default => $redirect->with('status', "Disciplinary record for {$name} cancelled.")
+                ->with('warning', 'The closure email could not be sent. The error has been logged — please inform the student directly.'),
+        };
     }
 
-    public function escalate(Request $request, DisciplinaryRecord $disciplinaryRecord)
+    public function resendNotice(DisciplinaryRecord $disciplinaryRecord)
     {
         if ($disciplinaryRecord->status !== 'pending') {
-            return redirect()->route('ddsdce.disciplinary.index')
-                ->with('error', 'Only pending records can be escalated.');
+            return redirect()->route('ddsdce.disciplinary.show', $disciplinaryRecord)
+                ->with('error', 'Only pending records can be re-notified.');
         }
 
-        $disciplinaryRecord->update([
-            'status' => 'escalated',
-            'escalated_at' => now(),
-            'updated_by' => $request->user()->id,
-        ]);
-
-        // Placeholder for the real OSEM system hand-off — no API/endpoint details
-        // are available yet. Logging the payload keeps a record of what would be
-        // transmitted once OSEM's integration details are provided.
-        Log::info('Disciplinary record escalated to OSEM (placeholder — no live integration)', [
-            'disciplinary_record_id' => $disciplinaryRecord->id,
-            'student_matric_no' => $disciplinaryRecord->student->matric_no,
-            'student_name' => $disciplinaryRecord->student->name,
-            'offense' => $disciplinaryRecord->offense->name ?? null,
-            'location' => $disciplinaryRecord->location,
-            'remarks' => $disciplinaryRecord->remarks,
-            'due_date' => $disciplinaryRecord->due_date->toDateString(),
-        ]);
-
-        return redirect()->route('ddsdce.disciplinary.index')
-            ->with('status', "Disciplinary record for {$disciplinaryRecord->student->name} escalated to OSEM.");
+        return $this->redirectWithNoticeResult(
+            redirect()->route('ddsdce.disciplinary.show', $disciplinaryRecord),
+            $disciplinaryRecord,
+            '',
+            $this->sendNotice($disciplinaryRecord),
+        );
     }
 
     private function storePhotos(DisciplinaryRecord $record, array $photos): void
@@ -276,43 +282,80 @@ class DisciplinaryController extends Controller
         }
     }
 
-    private function sendNotice(DisciplinaryRecord $record): void
+    /**
+     * Email the notice (with the photo evidence attached) and start the
+     * 14-day window from the moment it is actually sent.
+     *
+     * @return 'sent'|'no_email'|'failed'
+     */
+    private function sendNotice(DisciplinaryRecord $record): string
     {
-        $record->loadMissing(['student', 'offense']);
+        $record->loadMissing(['student', 'offense', 'photos']);
+        $email = $record->recipientEmail();
 
-        if (! $record->student->email) {
-            return;
+        if (! $email) {
+            return 'no_email';
         }
 
+        $record->update(['due_date' => today()->addDays(14)]);
+
         try {
-            Mail::to($record->student->email)->send(new DisciplinaryNoticeMail($record));
-            $record->update(['notified_at' => now()]);
+            Mail::to($email)->send(new DisciplinaryNoticeMail($record));
         } catch (\Throwable $e) {
             Log::error('Failed to send disciplinary notice email', [
                 'disciplinary_record_id' => $record->id,
-                'student_email' => $record->student->email,
+                'email' => $email,
                 'error' => $e->getMessage(),
             ]);
+
+            return 'failed';
         }
+
+        $record->update(['notified_at' => now()]);
+
+        return 'sent';
     }
 
-    private function sendCancellation(DisciplinaryRecord $record): void
+    /**
+     * @return 'sent'|'no_email'|'failed'
+     */
+    private function sendCancellation(DisciplinaryRecord $record): string
     {
         $record->loadMissing(['student', 'offense']);
+        $email = $record->recipientEmail();
 
-        if (! $record->student->email) {
-            return;
+        if (! $email) {
+            return 'no_email';
         }
 
         try {
-            Mail::to($record->student->email)->send(new DisciplinaryCancelledMail($record));
+            Mail::to($email)->send(new DisciplinaryCancelledMail($record));
         } catch (\Throwable $e) {
             Log::error('Failed to send disciplinary cancellation email', [
                 'disciplinary_record_id' => $record->id,
-                'student_email' => $record->student->email,
+                'email' => $email,
                 'error' => $e->getMessage(),
             ]);
+
+            return 'failed';
         }
+
+        return 'sent';
+    }
+
+    /**
+     * Flash the outcome of sending the notice: success, or a warning that
+     * the student was not reached (missing address / send failure).
+     */
+    private function redirectWithNoticeResult(RedirectResponse $redirect, DisciplinaryRecord $record, string $message, string $result): RedirectResponse
+    {
+        return match ($result) {
+            'sent' => $redirect->with('status', trim("{$message} Notice emailed to {$record->recipientEmail()}.")),
+            'no_email' => $redirect->with('status', $message)
+                ->with('warning', 'No email address on this record — the student has NOT been notified. Edit the record and enter an email address to send the notice.'),
+            default => $redirect->with('status', $message)
+                ->with('warning', 'The notice email could not be sent (the error has been logged). Use "Resend Notice" to try again.'),
+        };
     }
 
     private function formData(): array

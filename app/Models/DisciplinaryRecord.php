@@ -13,6 +13,7 @@ class DisciplinaryRecord extends Model
 
     protected $fillable = [
         'student_id',
+        'email',
         'date',
         'offense_id',
         'location',
@@ -60,6 +61,15 @@ class DisciplinaryRecord extends Model
     public function updater(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    /**
+     * Address to email the student at: the one entered on the record, or
+     * the student's email on file for older records saved before the field.
+     */
+    public function recipientEmail(): ?string
+    {
+        return $this->email ?: $this->student?->email;
     }
 
     public function isOverdue(): bool

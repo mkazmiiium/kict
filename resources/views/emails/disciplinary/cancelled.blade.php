@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
 </head>
 <body style="font-family: Arial, sans-serif; font-size: 14px; color: #000;">
-  <p>Dear {{ $disciplinaryRecord->student->name }},</p>
+  <p>Dear {{ $salutationTitle }},</p>
 
   <p>
     We are pleased to inform you that the disciplinary record raised against you regarding the

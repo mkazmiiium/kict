@@ -5,19 +5,26 @@ namespace App\Mail;
 use App\Models\DisciplinaryRecord;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Content;
+use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
 class DisciplinaryCancelledMail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public function __construct(public DisciplinaryRecord $disciplinaryRecord)
+    public function __construct(public DisciplinaryRecord $disciplinaryRecord) {}
+
+    public function envelope(): Envelope
     {
+        return new Envelope(subject: 'Disciplinary Notice - Case Closed');
     }
 
-    public function build(): self
+    public function content(): Content
     {
-        return $this->subject('Disciplinary Notice - Case Closed')
-            ->view('emails.disciplinary.cancelled');
+        return new Content(
+            view: 'emails.disciplinary.cancelled',
+            with: ['salutationTitle' => $this->disciplinaryRecord->student->salutationTitle()],
+        );
     }
 }

@@ -20,6 +20,13 @@
     </div>
   @endif
 
+  @if (session('warning'))
+    <div class="alert alert-warning alert-dismissible" role="alert">
+      <i class="icon-base bx bx-error me-1"></i>{{ session('warning') }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  @endif
+
   @if (session('error'))
     <div class="alert alert-danger alert-dismissible" role="alert">
       {{ session('error') }}
@@ -83,19 +90,27 @@
         <dt class="col-sm-3">Due Date</dt>
         <dd class="col-sm-9">{{ $disciplinaryRecord->due_date->format('d M Y') }}</dd>
 
+        <dt class="col-sm-3">Email</dt>
+        <dd class="col-sm-9">
+          @if ($disciplinaryRecord->recipientEmail())
+            {{ $disciplinaryRecord->recipientEmail() }}
+          @else
+            <span class="badge bg-label-warning">No email address</span>
+          @endif
+        </dd>
+
         <dt class="col-sm-3">Notice Sent</dt>
         <dd class="col-sm-9">
-          {{ $disciplinaryRecord->notified_at?->format('d M Y, g:i A') ?? 'Not sent — no email on file for this student' }}
+          @if ($disciplinaryRecord->notified_at)
+            {{ $disciplinaryRecord->notified_at->format('d M Y, g:i A') }}
+          @else
+            <span class="text-warning">Not sent — {{ $disciplinaryRecord->recipientEmail() ? 'sending failed' : 'no email address on this record' }}</span>
+          @endif
         </dd>
 
         @if ($disciplinaryRecord->status === 'cancelled')
           <dt class="col-sm-3">Resolved</dt>
           <dd class="col-sm-9">{{ $disciplinaryRecord->resolved_at?->format('d M Y, g:i A') }}</dd>
-        @endif
-
-        @if ($disciplinaryRecord->status === 'escalated')
-          <dt class="col-sm-3">Escalated</dt>
-          <dd class="col-sm-9">{{ $disciplinaryRecord->escalated_at?->format('d M Y, g:i A') }}</dd>
         @endif
 
         <dt class="col-sm-3">Recorded By</dt>
@@ -112,11 +127,15 @@
           <button type="submit" class="btn btn-success">Cancel (Improved)</button>
         </form>
 
-        <form action="{{ route('ddsdce.disciplinary.escalate', $disciplinaryRecord) }}" method="POST"
-          onsubmit="return confirm('Escalate this record to OSEM? This cannot be undone.');">
-          @csrf
-          <button type="submit" class="btn btn-danger">Escalate to OSEM</button>
-        </form>
+        @if ($disciplinaryRecord->recipientEmail())
+          <form action="{{ route('ddsdce.disciplinary.resend-notice', $disciplinaryRecord) }}" method="POST"
+            onsubmit="return confirm('Send the notice to {{ $disciplinaryRecord->recipientEmail() }}? The 14-day deadline restarts from today.');">
+            @csrf
+            <button type="submit" class="btn btn-outline-primary">
+              <i class="icon-base bx bx-envelope me-1"></i>{{ $disciplinaryRecord->notified_at ? 'Resend Notice' : 'Send Notice' }}
+            </button>
+          </form>
+        @endif
       @endif
       <a href="{{ route('ddsdce.disciplinary.index') }}" class="btn btn-outline-secondary">Back to list</a>
     </div>

@@ -25,6 +25,7 @@ class UpdateDisciplinaryRecordRequest extends FormRequest
     {
         return [
             'student_id' => ['required', 'exists:students,id'],
+            'email' => ['nullable', 'email', 'max:255'],
             'date' => ['required', 'date'],
             'offense_id' => ['nullable', 'exists:offenses,id'],
             'location' => ['required', 'in:KICT,Mahallah,Centre,Others'],
