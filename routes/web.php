@@ -92,6 +92,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:Superadmin|DDSDCE Office')->group(function () {
         Route::prefix('ddsdce')->name('ddsdce.')->group(function () {
             Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+            Route::get('/dashboard/card-count', [DashboardController::class, 'cardCount'])->name('dashboard.card-count');
 
             Route::prefix('attendance-letters')->name('attendance.')->group(function () {
                 Route::get('/', [AttendanceLetterController::class, 'index'])->name('index');
@@ -179,7 +180,10 @@ Route::middleware('auth')->group(function () {
                 Route::put('/{disciplinaryRecord}', [DisciplinaryController::class, 'update'])->name('update');
                 Route::delete('/{disciplinaryRecord}', [DisciplinaryController::class, 'destroy'])->name('destroy');
                 Route::post('/{disciplinaryRecord}/cancel', [DisciplinaryController::class, 'cancel'])->name('cancel');
-                Route::post('/{disciplinaryRecord}/resend-notice', [DisciplinaryController::class, 'resendNotice'])->name('resend-notice');
+                Route::post('/{disciplinaryRecord}/notice/mark-sent', [DisciplinaryController::class, 'markNoticeSent'])->name('notice.mark-sent');
+                Route::post('/{disciplinaryRecord}/notice/send', [DisciplinaryController::class, 'sendNoticeEmail'])->name('notice.send');
+                Route::post('/{disciplinaryRecord}/closure/mark-sent', [DisciplinaryController::class, 'markClosureSent'])->name('closure.mark-sent');
+                Route::post('/{disciplinaryRecord}/closure/send', [DisciplinaryController::class, 'sendClosureEmail'])->name('closure.send');
                 Route::delete('/{disciplinaryRecord}/photos/{photo}', [DisciplinaryController::class, 'destroyPhoto'])->name('photos.destroy');
             });
 

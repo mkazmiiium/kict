@@ -52,72 +52,104 @@ function disciplinaryPayload(Student $student, array $extra = []): array
     ];
 }
 
-it('emails the notice to the entered address with photos attached and a Br./Sr. greeting', function () {
+it('does not email automatically and shows a copy panel with photos to download', function () {
     $student = ($this->makeStudent)(['email' => 'on-file@example.com']);
 
     $this->post(route('ddsdce.disciplinary.store'), disciplinaryPayload($student, [
         'email' => 'other@example.com',
         'photos' => [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.png')],
-    ]))->assertSessionHas('status')->assertSessionMissing('warning');
+    ]))->assertSessionMissing('warning');
 
+    Mail::assertNothingSent();
     $record = DisciplinaryRecord::first();
-    expect($record->email)->toBe('other@example.com')
-        ->and($record->notified_at)->not->toBeNull();
+    expect($record->email)->toBe('other@example.com')->and($record->notified_at)->toBeNull();
 
-    Mail::assertSent(DisciplinaryNoticeMail::class, function (DisciplinaryNoticeMail $mail) {
-        $html = $mail->render();
-
-        return $mail->hasTo('other@example.com')
-            && count($mail->attachments()) === 2
-            && str_contains($html, 'Dear Sr.,')
-            && preg_match('/Photos related to this matter\s+are attached/', $html) === 1
-            && ! str_contains($html, 'OSEM');
-    });
+    $this->get(route('ddsdce.disciplinary.show', $record))
+        ->assertOk()
+        ->assertSee('Email to Student — Disciplinary Notice')
+        ->assertSee('value="other@example.com"', false)
+        ->assertSee(DisciplinaryNoticeMail::SUBJECT)
+        ->assertSee('Dear Sr.,')
+        ->assertSee('by <strong>'.today()->addDays(14)->format('d M Y').'</strong>', false)
+        ->assertSee('download="photo-evidence-1.jpg"', false)
+        ->assertSee('download="photo-evidence-2.png"', false)
+        ->assertSee('Mark as Sent')
+        ->assertDontSee('OSEM');
 });
 
-it('warns and sends nothing when no email address is given', function () {
+it('warns when no email address is given', function () {
     $student = ($this->makeStudent)(['email' => null]);
 
     $this->post(route('ddsdce.disciplinary.store'), disciplinaryPayload($student))
-        ->assertSessionHas('warning', fn ($w) => str_contains($w, 'NOT been notified'));
+        ->assertSessionHas('warning', fn ($w) => str_contains($w, 'No email address'));
 
-    Mail::assertNothingSent();
-    expect(DisciplinaryRecord::first()->notified_at)->toBeNull();
+    $this->get(route('ddsdce.disciplinary.show', DisciplinaryRecord::first()))
+        ->assertSee('No email address — edit the record to add one')
+        ->assertDontSee('Send via System Email');
 });
 
-it('sends the pending notice once an email is added on edit', function () {
-    $student = ($this->makeStudent)(['email' => null, 'gender' => 'male']);
+it('starts the 14 days when the notice is marked as sent', function () {
+    $student = ($this->makeStudent)(['email' => 'a@example.com']);
     $this->post(route('ddsdce.disciplinary.store'), disciplinaryPayload($student));
     $record = DisciplinaryRecord::first();
+    $record->update(['due_date' => '2020-01-01']);
 
-    $this->put(route('ddsdce.disciplinary.update', $record), disciplinaryPayload($student, ['email' => 'late@example.com']))
-        ->assertSessionMissing('warning');
+    $this->post(route('ddsdce.disciplinary.notice.mark-sent', $record))->assertSessionHas('status');
 
-    Mail::assertSent(DisciplinaryNoticeMail::class, fn ($mail) => $mail->hasTo('late@example.com')
-        && str_contains($mail->render(), 'Dear Br.,'));
+    $record->refresh();
+    expect($record->notified_at)->not->toBeNull()
+        ->and($record->due_date->toDateString())->toBe(today()->addDays(14)->toDateString());
+    Mail::assertNothingSent();
+});
+
+it('can still send the notice through the system, with photos and a Br. greeting', function () {
+    $student = ($this->makeStudent)(['email' => 'a@example.com', 'gender' => 'male']);
+    $this->post(route('ddsdce.disciplinary.store'), disciplinaryPayload($student, [
+        'photos' => [UploadedFile::fake()->image('a.jpg')],
+    ]));
+    $record = DisciplinaryRecord::first();
+
+    $this->post(route('ddsdce.disciplinary.notice.send', $record))
+        ->assertSessionHas('status', fn ($s) => str_contains($s, 'a@example.com'));
+
+    Mail::assertSent(DisciplinaryNoticeMail::class, fn (DisciplinaryNoticeMail $mail) => $mail->hasTo('a@example.com')
+        && count($mail->attachments()) === 1
+        && str_contains($mail->render(), 'Dear Br.,')
+        && str_contains($mail->render(), 'A photo related to this matter'));
     expect($record->fresh()->notified_at)->not->toBeNull();
 });
 
-it('resends the notice on request', function () {
-    $student = ($this->makeStudent)(['email' => 'a@example.com']);
-    $this->post(route('ddsdce.disciplinary.store'), disciplinaryPayload($student));
-
-    $this->post(route('ddsdce.disciplinary.resend-notice', DisciplinaryRecord::first()))
-        ->assertSessionHas('status', fn ($s) => str_contains($s, 'a@example.com'));
-
-    Mail::assertSent(DisciplinaryNoticeMail::class, 2);
-});
-
-it('sends the closure email on cancel and no longer offers escalation', function () {
+it('shows the case-closed email after cancelling, without sending it', function () {
     $student = ($this->makeStudent)(['email' => 'a@example.com']);
     $this->post(route('ddsdce.disciplinary.store'), disciplinaryPayload($student));
     $record = DisciplinaryRecord::first();
 
-    $this->get(route('ddsdce.disciplinary.show', $record))->assertOk()->assertDontSee('OSEM');
+    $this->post(route('ddsdce.disciplinary.cancel', $record));
+    Mail::assertNothingSent();
 
-    $this->post(route('ddsdce.disciplinary.cancel', $record))->assertSessionMissing('warning');
-    Mail::assertSent(DisciplinaryCancelledMail::class, fn ($mail) => $mail->hasTo('a@example.com')
-        && str_contains($mail->render(), 'Dear Sr.,'));
+    $this->get(route('ddsdce.disciplinary.show', $record))
+        ->assertSee('Email to Student — Case Closed')
+        ->assertSee(DisciplinaryCancelledMail::SUBJECT)
+        ->assertSee('Dear Sr.,')
+        ->assertDontSee('Email to Student — Disciplinary Notice');
+
+    $this->post(route('ddsdce.disciplinary.closure.mark-sent', $record));
+    expect($record->fresh()->closure_notified_at)->not->toBeNull();
 
     expect(Route::has('ddsdce.disciplinary.escalate'))->toBeFalse();
+});
+
+it('shows notice and case-closed sent status in the list', function () {
+    $student = ($this->makeStudent)(['email' => 'a@example.com']);
+    $this->post(route('ddsdce.disciplinary.store'), disciplinaryPayload($student));
+    $record = DisciplinaryRecord::first();
+
+    $this->get(route('ddsdce.disciplinary.index'))
+        ->assertSeeInOrder(['Disciplinary Notice', 'Case Closed', 'Not Sent', '—']);
+
+    $record->update(['notified_at' => now(), 'status' => 'cancelled', 'closure_notified_at' => now()]);
+
+    $this->get(route('ddsdce.disciplinary.index'))
+        ->assertSeeInOrder(['Sent', 'Sent'])
+        ->assertDontSee('Not Sent');
 });

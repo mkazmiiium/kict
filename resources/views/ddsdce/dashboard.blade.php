@@ -152,178 +152,213 @@
   {{-- Per-module counters --}}
   <div class="row">
     <div class="col-md-4 col-sm-6 mb-6">
-      <div class="card h-100">
+      <div class="card h-100" data-card="attendance">
         <div class="card-body">
-          <div class="card-title d-flex align-items-start justify-content-between mb-4">
+          <div class="card-title d-flex align-items-start justify-content-between gap-2 mb-4">
             <a href="{{ route('ddsdce.attendance.index') }}" class="avatar flex-shrink-0" title="View Attendance Letters">
               <span class="avatar-initial rounded bg-label-success">
                 <i class="icon-base bx bx-calendar-check icon-lg"></i>
               </span>
             </a>
+            @include('ddsdce.partials.card-filter', ['card' => 'attendance'])
           </div>
           <p class="mb-1">Attendance Letters</p>
-          <h4 class="card-title mb-0">{{ number_format($attendanceCount) }}</h4>
-          <p class="mb-0 text-body-secondary small">BIT: {{ number_format($attendanceByProgram['BIT']) }} &middot; BCS: {{ number_format($attendanceByProgram['BCS']) }}</p>
+          <h4 class="card-title mb-0" data-card-value="total">{{ number_format($attendanceCount) }}</h4>
+          <p class="mb-0 text-body-secondary small">BIT: <span data-card-value="BIT">{{ number_format($attendanceByProgram['BIT']) }}</span> &middot; BCS: <span data-card-value="BCS">{{ number_format($attendanceByProgram['BCS']) }}</span></p>
         </div>
       </div>
     </div>
     <div class="col-md-4 col-sm-6 mb-6">
-      <div class="card h-100">
+      <div class="card h-100" data-card="expected-graduation">
         <div class="card-body">
-          <div class="card-title d-flex align-items-start justify-content-between mb-4">
+          <div class="card-title d-flex align-items-start justify-content-between gap-2 mb-4">
             <a href="{{ route('ddsdce.expected-graduation.index') }}" class="avatar flex-shrink-0" title="View Expected Graduation Letters">
               <span class="avatar-initial rounded bg-label-info">
                 <i class="icon-base bx bx-certification icon-lg"></i>
               </span>
             </a>
+            @include('ddsdce.partials.card-filter', ['card' => 'expected-graduation'])
           </div>
           <p class="mb-1">Expected Graduation</p>
-          <h4 class="card-title mb-0">{{ number_format($expectedGraduationCount) }}</h4>
-          <p class="mb-0 text-body-secondary small">BIT: {{ number_format($expectedGraduationByProgram['BIT']) }} &middot; BCS: {{ number_format($expectedGraduationByProgram['BCS']) }}</p>
+          <h4 class="card-title mb-0" data-card-value="total">{{ number_format($expectedGraduationCount) }}</h4>
+          <p class="mb-0 text-body-secondary small">BIT: <span data-card-value="BIT">{{ number_format($expectedGraduationByProgram['BIT']) }}</span> &middot; BCS: <span data-card-value="BCS">{{ number_format($expectedGraduationByProgram['BCS']) }}</span></p>
         </div>
       </div>
     </div>
     <div class="col-md-4 col-sm-6 mb-6">
-      <div class="card h-100">
+      <div class="card h-100" data-card="completion">
         <div class="card-body">
-          <div class="card-title d-flex align-items-start justify-content-between mb-4">
+          <div class="card-title d-flex align-items-start justify-content-between gap-2 mb-4">
             <a href="{{ route('ddsdce.completion.index') }}" class="avatar flex-shrink-0" title="View Completion Letters">
               <span class="avatar-initial rounded bg-label-primary">
                 <i class="icon-base bx bx-badge-check icon-lg"></i>
               </span>
             </a>
+            @include('ddsdce.partials.card-filter', ['card' => 'completion'])
           </div>
           <p class="mb-1">Completion Letters</p>
-          <h4 class="card-title mb-0">{{ number_format($completionCount) }}</h4>
-          <p class="mb-0 text-body-secondary small">BIT: {{ number_format($completionByProgram['BIT']) }} &middot; BCS: {{ number_format($completionByProgram['BCS']) }}</p>
+          <h4 class="card-title mb-0" data-card-value="total">{{ number_format($completionCount) }}</h4>
+          <p class="mb-0 text-body-secondary small">BIT: <span data-card-value="BIT">{{ number_format($completionByProgram['BIT']) }}</span> &middot; BCS: <span data-card-value="BCS">{{ number_format($completionByProgram['BCS']) }}</span></p>
         </div>
       </div>
     </div>
     <div class="col-md-4 col-sm-6 mb-6">
-      <div class="card h-100">
+      <div class="card h-100" data-card="loa">
         <div class="card-body">
-          <div class="card-title d-flex align-items-start justify-content-between mb-4">
+          <div class="card-title d-flex align-items-start justify-content-between gap-2 mb-4">
             <a href="{{ route('ddsdce.loa.index') }}" class="avatar flex-shrink-0" title="View LOA Letters">
               <span class="avatar-initial rounded bg-label-danger">
                 <i class="icon-base bx bx-calendar-x icon-lg"></i>
               </span>
             </a>
+            @include('ddsdce.partials.card-filter', ['card' => 'loa'])
           </div>
           <p class="mb-1">LOA Letters</p>
-          <h4 class="card-title mb-0">{{ number_format($loaCount) }}</h4>
-          <p class="mb-0 text-body-secondary small">BIT: {{ number_format($loaByProgram['BIT']) }} &middot; BCS: {{ number_format($loaByProgram['BCS']) }}</p>
+          <h4 class="card-title mb-0" data-card-value="total">{{ number_format($loaCount) }}</h4>
+          <p class="mb-0 text-body-secondary small">BIT: <span data-card-value="BIT">{{ number_format($loaByProgram['BIT']) }}</span> &middot; BCS: <span data-card-value="BCS">{{ number_format($loaByProgram['BCS']) }}</span></p>
         </div>
       </div>
     </div>
     <div class="col-md-4 col-sm-6 mb-6">
-      <div class="card h-100">
+      <div class="card h-100" data-card="readmission">
         <div class="card-body">
-          <div class="card-title d-flex align-items-start justify-content-between mb-4">
+          <div class="card-title d-flex align-items-start justify-content-between gap-2 mb-4">
             <a href="{{ route('ddsdce.readmission.index') }}" class="avatar flex-shrink-0" title="View Readmission Letters">
               <span class="avatar-initial rounded bg-label-primary">
                 <i class="icon-base bx bx-user-check icon-lg"></i>
               </span>
             </a>
+            @include('ddsdce.partials.card-filter', ['card' => 'readmission'])
           </div>
           <p class="mb-1">Readmission Letters</p>
-          <h4 class="card-title mb-0">{{ number_format($readmissionCount) }}</h4>
-          <p class="mb-0 text-body-secondary small">BIT: {{ number_format($readmissionByProgram['BIT']) }} &middot; BCS: {{ number_format($readmissionByProgram['BCS']) }}</p>
+          <h4 class="card-title mb-0" data-card-value="total">{{ number_format($readmissionCount) }}</h4>
+          <p class="mb-0 text-body-secondary small">BIT: <span data-card-value="BIT">{{ number_format($readmissionByProgram['BIT']) }}</span> &middot; BCS: <span data-card-value="BCS">{{ number_format($readmissionByProgram['BCS']) }}</span></p>
         </div>
       </div>
     </div>
     <div class="col-md-4 col-sm-6 mb-6">
-      <div class="card h-100">
+      <div class="card h-100" data-card="disciplinary">
         <div class="card-body">
-          <div class="card-title d-flex align-items-start justify-content-between mb-4">
+          <div class="card-title d-flex align-items-start justify-content-between gap-2 mb-4">
             <a href="{{ route('ddsdce.disciplinary.index') }}" class="avatar flex-shrink-0" title="View Disciplinary Records">
               <span class="avatar-initial rounded bg-label-warning">
                 <i class="icon-base bx bx-error-circle icon-lg"></i>
               </span>
             </a>
+            @include('ddsdce.partials.card-filter', ['card' => 'disciplinary'])
           </div>
           <p class="mb-1">Disciplinary Records</p>
-          <h4 class="card-title mb-0">{{ number_format($disciplinaryCount) }}</h4>
-          <p class="mb-0 text-body-secondary small">BIT: {{ number_format($disciplinaryByProgram['BIT']) }} &middot; BCS: {{ number_format($disciplinaryByProgram['BCS']) }}</p>
+          <h4 class="card-title mb-0" data-card-value="total">{{ number_format($disciplinaryCount) }}</h4>
+          <p class="mb-0 text-body-secondary small">BIT: <span data-card-value="BIT">{{ number_format($disciplinaryByProgram['BIT']) }}</span> &middot; BCS: <span data-card-value="BCS">{{ number_format($disciplinaryByProgram['BCS']) }}</span></p>
         </div>
       </div>
     </div>
     <div class="col-md-4 col-sm-6 mb-6">
-      <div class="card h-100">
+      <div class="card h-100" data-card="dsu">
         <div class="card-body">
-          <div class="card-title d-flex align-items-start justify-content-between mb-4">
+          <div class="card-title d-flex align-items-start justify-content-between gap-2 mb-4">
             <a href="{{ route('ddsdce.dsu.index') }}" class="avatar flex-shrink-0" title="View DSU Students">
               <span class="avatar-initial rounded bg-label-secondary">
                 <i class="icon-base bx bx-accessibility icon-lg"></i>
               </span>
             </a>
+            @include('ddsdce.partials.card-filter', ['card' => 'dsu'])
           </div>
           <p class="mb-1">DSU Students</p>
-          <h4 class="card-title mb-0">{{ number_format($dsuCount) }}</h4>
-          <p class="mb-0 text-body-secondary small">BIT: {{ number_format($dsuByProgram['BIT']) }} &middot; BCS: {{ number_format($dsuByProgram['BCS']) }}</p>
+          <h4 class="card-title mb-0" data-card-value="total">{{ number_format($dsuCount) }}</h4>
+          <p class="mb-0 text-body-secondary small">BIT: <span data-card-value="BIT">{{ number_format($dsuByProgram['BIT']) }}</span> &middot; BCS: <span data-card-value="BCS">{{ number_format($dsuByProgram['BCS']) }}</span></p>
         </div>
       </div>
     </div>
     <div class="col-md-4 col-sm-6 mb-6">
-      <div class="card h-100">
+      <div class="card h-100" data-card="provisional">
         <div class="card-body">
-          <div class="card-title d-flex align-items-start justify-content-between mb-4">
+          <div class="card-title d-flex align-items-start justify-content-between gap-2 mb-4">
             <a href="{{ route('ddsdce.provisional.index') }}" class="avatar flex-shrink-0" title="View Provisional Records">
               <span class="avatar-initial rounded bg-label-info">
                 <i class="icon-base bx bx-timer icon-lg"></i>
               </span>
             </a>
+            @include('ddsdce.partials.card-filter', ['card' => 'provisional'])
           </div>
           <p class="mb-1">Provisional Records</p>
-          <h4 class="card-title mb-0">{{ number_format($provisionalCount) }}</h4>
-          <p class="mb-0 text-body-secondary small">BIT: {{ number_format($provisionalByProgram['BIT']) }} &middot; BCS: {{ number_format($provisionalByProgram['BCS']) }}</p>
+          <h4 class="card-title mb-0" data-card-value="total">{{ number_format($provisionalCount) }}</h4>
+          <p class="mb-0 text-body-secondary small">BIT: <span data-card-value="BIT">{{ number_format($provisionalByProgram['BIT']) }}</span> &middot; BCS: <span data-card-value="BCS">{{ number_format($provisionalByProgram['BCS']) }}</span></p>
         </div>
       </div>
     </div>
     <div class="col-md-4 col-sm-6 mb-6">
-      <div class="card h-100">
+      <div class="card h-100" data-card="reinstate">
         <div class="card-body">
-          <div class="card-title d-flex align-items-start justify-content-between mb-4">
+          <div class="card-title d-flex align-items-start justify-content-between gap-2 mb-4">
             <a href="{{ route('ddsdce.reinstate.index') }}" class="avatar flex-shrink-0" title="View Reinstatement Records">
               <span class="avatar-initial rounded bg-label-success">
                 <i class="icon-base bx bx-reset icon-lg"></i>
               </span>
             </a>
+            @include('ddsdce.partials.card-filter', ['card' => 'reinstate'])
           </div>
           <p class="mb-1">Reinstatement Records</p>
-          <h4 class="card-title mb-0">{{ number_format($reinstateCount) }}</h4>
-          <p class="mb-0 text-body-secondary small">BIT: {{ number_format($reinstateByProgram['BIT']) }} &middot; BCS: {{ number_format($reinstateByProgram['BCS']) }}</p>
+          <h4 class="card-title mb-0" data-card-value="total">{{ number_format($reinstateCount) }}</h4>
+          <p class="mb-0 text-body-secondary small">BIT: <span data-card-value="BIT">{{ number_format($reinstateByProgram['BIT']) }}</span> &middot; BCS: <span data-card-value="BCS">{{ number_format($reinstateByProgram['BCS']) }}</span></p>
         </div>
       </div>
     </div>
     <div class="col-md-4 col-sm-6 mb-6">
-      <div class="card h-100">
+      <div class="card h-100" data-card="counselling">
         <div class="card-body">
-          <div class="card-title d-flex align-items-start justify-content-between mb-4">
+          <div class="card-title d-flex align-items-start justify-content-between gap-2 mb-4">
             <a href="{{ route('ddsdce.counselling.index') }}" class="avatar flex-shrink-0" title="View Counselling Records">
               <span class="avatar-initial rounded bg-label-dark">
                 <i class="icon-base bx bx-conversation icon-lg"></i>
               </span>
             </a>
+            @include('ddsdce.partials.card-filter', ['card' => 'counselling'])
           </div>
           <p class="mb-1">Counselling Records</p>
-          <h4 class="card-title mb-0">{{ number_format($counsellingCount) }}</h4>
-          <p class="mb-0 text-body-secondary small">BIT: {{ number_format($counsellingByProgram['BIT']) }} &middot; BCS: {{ number_format($counsellingByProgram['BCS']) }}</p>
+          <h4 class="card-title mb-0" data-card-value="total">{{ number_format($counsellingCount) }}</h4>
+          <p class="mb-0 text-body-secondary small">BIT: <span data-card-value="BIT">{{ number_format($counsellingByProgram['BIT']) }}</span> &middot; BCS: <span data-card-value="BCS">{{ number_format($counsellingByProgram['BCS']) }}</span></p>
         </div>
       </div>
     </div>
     <div class="col-md-4 col-sm-6 mb-6">
-      <div class="card h-100">
+      <div class="card h-100" data-card="proposals">
         <div class="card-body">
-          <div class="card-title d-flex align-items-start justify-content-between mb-4">
+          <div class="card-title d-flex align-items-start justify-content-between gap-2 mb-4">
             <a href="{{ route('ddsdce.student-proposal.index') }}" class="avatar flex-shrink-0" title="View Student Proposals">
               <span class="avatar-initial rounded bg-label-primary">
                 <i class="icon-base bx bx-inbox icon-lg"></i>
               </span>
             </a>
+            @include('ddsdce.partials.card-filter', ['card' => 'proposals'])
           </div>
           <p class="mb-1">Student Proposals</p>
-          <h4 class="card-title mb-0">{{ number_format($proposalCount) }}</h4>
-          <p class="mb-0 text-body-secondary small">Pending Review: {{ number_format($proposalPendingReviewCount) }} &middot; Letters Generated: {{ number_format($proposalLettersCount) }}</p>
+          <h4 class="card-title mb-0" data-card-value="total">{{ number_format($proposalCount) }}</h4>
+          <p class="mb-0 text-body-secondary small">Pending Review: <span data-card-value="pending">{{ number_format($proposalPendingReviewCount) }}</span> &middot; Letters Generated: <span data-card-value="letters">{{ number_format($proposalLettersCount) }}</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 col-sm-6 mb-6">
+      <div class="card h-100" data-card="proposal-letters">
+        <div class="card-body">
+          <div class="card-title d-flex align-items-start justify-content-between gap-2 mb-4">
+            <span class="avatar flex-shrink-0">
+              <span class="avatar-initial rounded bg-label-info">
+                <i class="icon-base bx bx-envelope-open icon-lg"></i>
+              </span>
+            </span>
+            @include('ddsdce.partials.card-filter', ['card' => 'proposal-letters'])
+          </div>
+          <p class="mb-1">Proposal Letters</p>
+          <h4 class="card-title mb-2" data-card-value="total">{{ number_format($proposalLettersCount) }}</h4>
+          <ul class="list-unstyled mb-0 small">
+            @foreach ($proposalLetterTypes as $type => $letterType)
+              <li class="d-flex justify-content-between">
+                <a href="{{ $letterType['url'] }}" class="text-body-secondary text-decoration-none">{{ $letterType['label'] }}</a>
+                <span class="fw-medium" data-card-value="type-{{ $type }}">{{ number_format($letterType['count']) }}</span>
+              </li>
+            @endforeach
+          </ul>
         </div>
       </div>
     </div>
@@ -412,13 +447,44 @@
               </a>
               <span class="badge {{ $disciplinaryOverdueCount > 0 ? 'bg-danger' : 'bg-label-secondary' }}">{{ number_format($disciplinaryOverdueCount) }}</span>
             </li>
-            <li class="d-flex align-items-center justify-content-between">
+            <li class="d-flex align-items-center justify-content-between mb-4">
+              <a href="{{ route('ddsdce.disciplinary.index', ['status' => 'pending']) }}" class="text-body text-decoration-none d-flex align-items-center">
+                <i class="icon-base bx bx-envelope text-warning me-2"></i>
+                Disciplinary Notices Not Sent
+              </a>
+              <span class="badge {{ $disciplinaryNoticeNotSentCount > 0 ? 'bg-warning' : 'bg-label-secondary' }}">{{ number_format($disciplinaryNoticeNotSentCount) }}</span>
+            </li>
+            <li class="d-flex align-items-center justify-content-between mb-4">
+              <a href="{{ route('ddsdce.disciplinary.index', ['status' => 'cancelled']) }}" class="text-body text-decoration-none d-flex align-items-center">
+                <i class="icon-base bx bx-envelope text-warning me-2"></i>
+                Case-Closed Emails Not Sent
+              </a>
+              <span class="badge {{ $disciplinaryClosureNotSentCount > 0 ? 'bg-warning' : 'bg-label-secondary' }}">{{ number_format($disciplinaryClosureNotSentCount) }}</span>
+            </li>
+            <li class="d-flex align-items-center justify-content-between mb-4">
+              <a href="{{ route('ddsdce.student-proposal.index') }}" class="text-body text-decoration-none d-flex align-items-center">
+                <i class="icon-base bx bx-inbox text-primary me-2"></i>
+                Proposals Pending Review
+              </a>
+              <span class="badge {{ $proposalPendingReviewCount > 0 ? 'bg-primary' : 'bg-label-secondary' }}">{{ number_format($proposalPendingReviewCount) }}</span>
+            </li>
+            <li class="d-flex align-items-center justify-content-between {{ $academicCalendarWarning ? 'mb-4' : '' }}">
               <a href="{{ route('ddsdce.counselling.index') }}" class="text-body text-decoration-none d-flex align-items-center">
                 <i class="icon-base bx bx-envelope text-warning me-2"></i>
                 Counselling Pending CCSC Email
               </a>
               <span class="badge {{ $counsellingPendingEmailCount > 0 ? 'bg-warning' : 'bg-label-secondary' }}">{{ number_format($counsellingPendingEmailCount) }}</span>
             </li>
+            @if ($academicCalendarWarning)
+              <li class="d-flex align-items-start">
+                <i class="icon-base bx bx-calendar-exclamation text-danger me-2 mt-1"></i>
+                <span>
+                  {{ $academicCalendarWarning }}
+                  <a href="{{ route('administration.academic-sessions.index') }}">Set it in Academic Sessions</a>
+                  — letters need it for the resume date.
+                </span>
+              </li>
+            @endif
           </ul>
         </div>
       </div>
@@ -699,6 +765,45 @@
         });
         mixChart.render();
       }
+    })();
+
+    // Per-card Month / Year filters: re-count just that card, no page reload.
+    (function () {
+      const endpoint = @json(route('ddsdce.dashboard.card-count'));
+      const fmt = new Intl.NumberFormat();
+
+      document.querySelectorAll('[data-card-filter]').forEach((filter) => {
+        const card = filter.closest('[data-card]');
+        const month = filter.querySelector('[data-card-month]');
+        const year = filter.querySelector('[data-card-year]');
+        const targets = card.querySelectorAll('[data-card-value]');
+        let latest = 0;
+
+        async function refresh() {
+          const requestId = ++latest;
+          const params = new URLSearchParams({ card: filter.dataset.cardFilter });
+          if (month.value) params.set('month', month.value);
+          if (year.value) params.set('year', year.value);
+
+          card.style.opacity = '0.6';
+          try {
+            const response = await fetch(`${endpoint}?${params}`, { headers: { Accept: 'application/json' } });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const data = await response.json();
+            if (requestId !== latest) return; // a newer selection is in flight
+            targets.forEach((el) => {
+              el.textContent = fmt.format(data[el.dataset.cardValue] ?? 0);
+            });
+          } catch (error) {
+            console.error('Card filter failed', error);
+          } finally {
+            if (requestId === latest) card.style.opacity = '';
+          }
+        }
+
+        month.addEventListener('change', refresh);
+        year.addEventListener('change', refresh);
+      });
     })();
   </script>
 @endpush

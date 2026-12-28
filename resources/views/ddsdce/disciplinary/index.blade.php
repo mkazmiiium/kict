@@ -8,7 +8,6 @@
       'matric_no' => 'Matric No.',
       'date' => 'Date',
       'offense' => 'Offense',
-      'location' => 'Location',
       'status' => 'Status',
       'due_date' => 'Due Date',
   ];
@@ -109,6 +108,8 @@
                 </a>
               </th>
             @endforeach
+            <th>Disciplinary Notice</th>
+            <th>Case Closed</th>
             <th>Action</th>
           </tr>
         </thead>
@@ -119,14 +120,29 @@
               <td>{{ $record->student->matric_no }}</td>
               <td>{{ $record->date->format('d M Y') }}</td>
               <td>{{ $record->offense->name ?? '—' }}</td>
-              <td>{{ $record->location }}</td>
               <td>
                 <span class="badge {{ $statusBadges[$record->status] }}">{{ ucfirst($record->status) }}</span>
                 @if ($record->isOverdue())
                   <span class="badge bg-label-danger">Overdue</span>
                 @endif
               </td>
-              <td>{{ $record->due_date->format('d M Y') }}</td>
+              <td>{{ $record->notified_at ? $record->due_date->format('d M Y') : '—' }}</td>
+              <td>
+                @if ($record->notified_at)
+                  <span class="badge bg-label-success" title="Sent {{ $record->notified_at->format('d M Y, g:i A') }}">Sent</span>
+                @else
+                  <span class="badge bg-label-warning">Not Sent</span>
+                @endif
+              </td>
+              <td>
+                @if ($record->status !== 'cancelled')
+                  <span class="text-body-secondary">—</span>
+                @elseif ($record->closure_notified_at)
+                  <span class="badge bg-label-success" title="Sent {{ $record->closure_notified_at->format('d M Y, g:i A') }}">Sent</span>
+                @else
+                  <span class="badge bg-label-warning">Not Sent</span>
+                @endif
+              </td>
               <td>
                 <div class="d-flex gap-2">
                   <a href="{{ route('ddsdce.disciplinary.show', $record) }}" class="btn btn-icon btn-sm btn-text-secondary" title="View">
@@ -150,7 +166,7 @@
             </tr>
           @empty
             <tr>
-              <td colspan="8" class="text-center text-body-secondary py-6">No disciplinary records yet.</td>
+              <td colspan="9" class="text-center text-body-secondary py-6">No disciplinary records yet.</td>
             </tr>
           @endforelse
         </tbody>

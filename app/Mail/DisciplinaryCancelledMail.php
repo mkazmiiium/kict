@@ -13,11 +13,13 @@ class DisciplinaryCancelledMail extends Mailable
 {
     use Queueable, SerializesModels;
 
+    public const SUBJECT = 'Disciplinary Notice - Case Closed';
+
     public function __construct(public DisciplinaryRecord $disciplinaryRecord) {}
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Disciplinary Notice - Case Closed');
+        return new Envelope(subject: self::SUBJECT);
     }
 
     public function content(): Content

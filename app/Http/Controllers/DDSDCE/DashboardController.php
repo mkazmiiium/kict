@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\DDSDCE;
 
 use App\Http\Controllers\Controller;
+use App\Models\AcademicSession;
 use App\Models\AttendanceLetter;
 use App\Models\CompletionLetter;
 use App\Models\CounsellingRecord;
@@ -38,7 +39,17 @@ class DashboardController extends Controller
 
         $disciplinaryCount = $this->filteredCount(DisciplinaryRecord::class, 'date', $filterYear, $filterMonth, $filterDateFrom, $filterDateTo);
         $disciplinaryOverdueCount = $this->applyFilters(
-            DisciplinaryRecord::where('status', 'pending')->whereDate('due_date', '<', now()),
+            DisciplinaryRecord::where('status', 'pending')->whereNotNull('notified_at')->whereDate('due_date', '<', now()),
+            'date', $filterYear, $filterMonth, $filterDateFrom, $filterDateTo
+        )->count();
+
+        // Emails staff still have to send manually and mark as sent.
+        $disciplinaryNoticeNotSentCount = $this->applyFilters(
+            DisciplinaryRecord::where('status', 'pending')->whereNull('notified_at'),
+            'date', $filterYear, $filterMonth, $filterDateFrom, $filterDateTo
+        )->count();
+        $disciplinaryClosureNotSentCount = $this->applyFilters(
+            DisciplinaryRecord::where('status', 'cancelled')->whereNull('closure_notified_at'),
             'date', $filterYear, $filterMonth, $filterDateFrom, $filterDateTo
         )->count();
 
@@ -91,6 +102,11 @@ class DashboardController extends Controller
             ->selectRaw('type, count(*) as total')
             ->groupBy('type')
             ->pluck('total', 'type');
+        $proposalLetterTypes = collect(ProposalLetter::TYPES)->map(fn ($meta, $type) => [
+            'label' => $meta['label'],
+            'count' => (int) ($proposalLettersByType[$type] ?? 0),
+            'url' => route("ddsdce.proposal-letters.{$type}.index"),
+        ]);
 
         // Trend chart window: an explicit date range or year picks a matching set of
         // months; otherwise fall back to the default rolling last-6-months view. A
@@ -267,6 +283,7 @@ class DashboardController extends Controller
 
         $disciplinaryOverdueByProgram = $this->programBreakdown(DisciplinaryRecord::class, function ($q) use ($filterYear, $filterMonth, $filterDateFrom, $filterDateTo) {
             $q->where('disciplinary_records.status', 'pending')
+                ->whereNotNull('disciplinary_records.notified_at')
                 ->whereDate('disciplinary_records.due_date', '<', now());
             $this->applyFilters($q, 'disciplinary_records.date', $filterYear, $filterMonth, $filterDateFrom, $filterDateTo);
         });
@@ -275,6 +292,8 @@ class DashboardController extends Controller
             $q->whereNull('counselling_records.emailed_to_ccsc_date');
             $this->applyFilters($q, 'counselling_records.date', $filterYear, $filterMonth, $filterDateFrom, $filterDateTo);
         });
+
+        $academicCalendarWarning = $this->academicCalendarWarning();
 
         $yearOptions = range(now()->year + 1, 2019);
         $monthOptions = [
@@ -299,6 +318,9 @@ class DashboardController extends Controller
             'lettersCount' => $lettersCount,
             'disciplinaryCount' => $disciplinaryCount,
             'disciplinaryOverdueCount' => $disciplinaryOverdueCount,
+            'disciplinaryNoticeNotSentCount' => $disciplinaryNoticeNotSentCount,
+            'disciplinaryClosureNotSentCount' => $disciplinaryClosureNotSentCount,
+            'academicCalendarWarning' => $academicCalendarWarning,
             'dsuCount' => $dsuCount,
             'dsuByCategory' => $dsuByCategory,
             'disciplinaryByOffense' => $disciplinaryByOffense,
@@ -313,6 +335,7 @@ class DashboardController extends Controller
             'proposalMakeCorrectionCount' => $proposalMakeCorrectionCount,
             'proposalLettersCount' => $proposalLettersCount,
             'proposalLettersByType' => $proposalLettersByType,
+            'proposalLetterTypes' => $proposalLetterTypes,
             'grandTotal' => $grandTotal,
             'monthlyLabels' => $monthlyLabels,
             'lettersMonthly' => $lettersMonthly,
@@ -345,6 +368,104 @@ class DashboardController extends Controller
             'yearOptions' => $yearOptions,
             'monthOptions' => $monthOptions,
         ]);
+    }
+
+    /**
+     * Module cards that have their own Month / Year filter: model and the date
+     * column the card counts by (same column the page-level filter uses).
+     * "proposals" and "proposal-letters" are handled separately in cardCount()
+     * because they have no BIT/BCS split.
+     */
+    private const CARD_FILTERS = [
+        'attendance' => [AttendanceLetter::class, 'date'],
+        'expected-graduation' => [ExpectedGraduationLetter::class, 'date'],
+        'completion' => [CompletionLetter::class, 'date'],
+        'loa' => [LoaLetter::class, 'date'],
+        'readmission' => [ReadmissionLetter::class, 'date'],
+        'disciplinary' => [DisciplinaryRecord::class, 'date'],
+        'dsu' => [DsuStudent::class, 'created_at'],
+        'provisional' => [ProvisionalRecord::class, 'created_at'],
+        'reinstate' => [ReinstateRecord::class, 'date'],
+        'counselling' => [CounsellingRecord::class, 'date'],
+    ];
+
+    private const SPECIAL_CARD_FILTERS = ['proposals', 'proposal-letters'];
+
+    /**
+     * Counts for a single dashboard card filtered by its own Month / Year,
+     * independently of the page-level filter. Keys match the card's
+     * data-card-value attributes.
+     */
+    public function cardCount(Request $request)
+    {
+        $cards = [...array_keys(self::CARD_FILTERS), ...self::SPECIAL_CARD_FILTERS];
+
+        $validated = $request->validate([
+            'card' => ['required', 'string', 'in:'.implode(',', $cards)],
+            'month' => ['nullable', 'integer', 'between:1,12'],
+            'year' => ['nullable', 'integer', 'between:2000,2100'],
+        ]);
+
+        $card = $validated['card'];
+        $month = isset($validated['month']) ? (int) $validated['month'] : null;
+        $year = isset($validated['year']) ? (int) $validated['year'] : null;
+
+        if ($card === 'proposals') {
+            $query = fn () => $this->applyFilters(Proposal::where('status', '!=', 'draft'), 'created_at', $year, $month, null, null);
+
+            return response()->json([
+                'total' => $query()->count(),
+                'pending' => $query()->where('status', 'under_review')->count(),
+                'letters' => $this->filteredCount(ProposalLetter::class, 'date', $year, $month, null, null),
+            ]);
+        }
+
+        if ($card === 'proposal-letters') {
+            $byType = $this->applyFilters(ProposalLetter::query(), 'date', $year, $month, null, null)
+                ->selectRaw('type, count(*) as total')
+                ->groupBy('type')
+                ->pluck('total', 'type');
+
+            return response()->json([
+                'total' => (int) $byType->sum(),
+                ...collect(ProposalLetter::TYPES)->mapWithKeys(fn ($meta, $type) => ["type-{$type}" => (int) ($byType[$type] ?? 0)])->all(),
+            ]);
+        }
+
+        [$model, $column] = self::CARD_FILTERS[$card];
+        $table = (new $model)->getTable();
+
+        return response()->json([
+            'total' => $this->filteredCount($model, $column, $year, $month, null, null),
+            ...$this->programBreakdown($model, $this->filterConstraint("{$table}.{$column}", $year, $month, null, null)),
+        ]);
+    }
+
+    /**
+     * Letters quote the academic-calendar start date of the semester a student
+     * resumes in, so flag when the next regular semester has no start date.
+     * Not affected by the dashboard filters: it is about the calendar now.
+     */
+    private function academicCalendarWarning(): ?string
+    {
+        $current = AcademicSession::currentRegular();
+
+        if (! $current) {
+            return 'No semester start dates have been entered yet.';
+        }
+
+        [$startYear, $endYear] = array_map('intval', explode('/', $current->academic_year));
+        [$nextSemester, $nextYear] = $current->semester === 1
+            ? [2, $current->academic_year]
+            : [1, ($startYear + 1).'/'.($endYear + 1)];
+
+        $next = AcademicSession::where('semester', $nextSemester)->where('academic_year', $nextYear)->first();
+
+        if (! $next || ! $next->start_date) {
+            return "No start date set for Semester {$nextSemester}, {$nextYear}.";
+        }
+
+        return null;
     }
 
     /**

@@ -22,6 +22,7 @@ class DisciplinaryRecord extends Model
         'due_date',
         'notified_at',
         'resolved_at',
+        'closure_notified_at',
         'escalated_at',
         'created_by',
         'updated_by',
@@ -34,6 +35,7 @@ class DisciplinaryRecord extends Model
             'due_date' => 'date',
             'notified_at' => 'datetime',
             'resolved_at' => 'datetime',
+            'closure_notified_at' => 'datetime',
             'escalated_at' => 'datetime',
         ];
     }

@@ -16,11 +16,13 @@ class DisciplinaryNoticeMail extends Mailable
 {
     use Queueable, SerializesModels;
 
+    public const SUBJECT = 'Disciplinary Notice - Action Required Within 14 Days';
+
     public function __construct(public DisciplinaryRecord $disciplinaryRecord) {}
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Disciplinary Notice - Action Required Within 14 Days');
+        return new Envelope(subject: self::SUBJECT);
     }
 
     public function content(): Content

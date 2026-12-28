@@ -88,7 +88,13 @@
         </dd>
 
         <dt class="col-sm-3">Due Date</dt>
-        <dd class="col-sm-9">{{ $disciplinaryRecord->due_date->format('d M Y') }}</dd>
+        <dd class="col-sm-9">
+          @if ($disciplinaryRecord->notified_at)
+            {{ $disciplinaryRecord->due_date->format('d M Y') }}
+          @else
+            <span class="text-body-secondary">Starts when the notice is marked as sent (14 days)</span>
+          @endif
+        </dd>
 
         <dt class="col-sm-3">Email</dt>
         <dd class="col-sm-9">
@@ -104,7 +110,7 @@
           @if ($disciplinaryRecord->notified_at)
             {{ $disciplinaryRecord->notified_at->format('d M Y, g:i A') }}
           @else
-            <span class="text-warning">Not sent — {{ $disciplinaryRecord->recipientEmail() ? 'sending failed' : 'no email address on this record' }}</span>
+            <span class="text-warning">Not sent yet — see "Email to Student" below</span>
           @endif
         </dd>
 
@@ -122,22 +128,113 @@
         <a href="{{ route('ddsdce.disciplinary.edit', $disciplinaryRecord) }}" class="btn btn-primary">Edit</a>
 
         <form action="{{ route('ddsdce.disciplinary.cancel', $disciplinaryRecord) }}" method="POST"
-          onsubmit="return confirm('Mark this record as cancelled (student improved)? A closure email will be sent.');">
+          onsubmit="return confirm('Mark this record as cancelled (student improved)? You can then copy the case-closed email to send to the student.');">
           @csrf
           <button type="submit" class="btn btn-success">Cancel (Improved)</button>
         </form>
 
-        @if ($disciplinaryRecord->recipientEmail())
-          <form action="{{ route('ddsdce.disciplinary.resend-notice', $disciplinaryRecord) }}" method="POST"
-            onsubmit="return confirm('Send the notice to {{ $disciplinaryRecord->recipientEmail() }}? The 14-day deadline restarts from today.');">
-            @csrf
-            <button type="submit" class="btn btn-outline-primary">
-              <i class="icon-base bx bx-envelope me-1"></i>{{ $disciplinaryRecord->notified_at ? 'Resend Notice' : 'Send Notice' }}
-            </button>
-          </form>
-        @endif
       @endif
       <a href="{{ route('ddsdce.disciplinary.index') }}" class="btn btn-outline-secondary">Back to list</a>
     </div>
   </div>
+  @if ($disciplinaryRecord->status === 'pending')
+    @include('ddsdce.disciplinary.partials.email-panel', [
+        'panelId' => 'notice_email',
+        'title' => 'Email to Student — Disciplinary Notice',
+        'to' => $disciplinaryRecord->recipientEmail(),
+        'subject' => $noticeSubject,
+        'bodyView' => 'emails.disciplinary.partials.notice-body',
+        'record' => $emailPreviewRecord,
+        'sentAt' => $disciplinaryRecord->notified_at,
+        'sentLabel' => 'Sent',
+        'markSentRoute' => route('ddsdce.disciplinary.notice.mark-sent', $disciplinaryRecord),
+        'sendRoute' => route('ddsdce.disciplinary.notice.send', $disciplinaryRecord),
+        'attachPhotos' => true,
+        'photos' => $disciplinaryRecord->photos,
+    ])
+  @elseif ($disciplinaryRecord->status === 'cancelled')
+    @include('ddsdce.disciplinary.partials.email-panel', [
+        'panelId' => 'closure_email',
+        'title' => 'Email to Student — Case Closed',
+        'to' => $disciplinaryRecord->recipientEmail(),
+        'subject' => $closureSubject,
+        'bodyView' => 'emails.disciplinary.partials.cancelled-body',
+        'record' => $disciplinaryRecord,
+        'sentAt' => $disciplinaryRecord->closure_notified_at,
+        'sentLabel' => 'Sent',
+        'markSentRoute' => route('ddsdce.disciplinary.closure.mark-sent', $disciplinaryRecord),
+        'sendRoute' => route('ddsdce.disciplinary.closure.send', $disciplinaryRecord),
+        'attachPhotos' => false,
+        'photos' => $disciplinaryRecord->photos,
+    ])
+  @endif
 @endsection
+
+@push('page-css')
+  <style>
+    .email-preview {
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      color: #000;
+      background: #fff;
+      border: 1px solid var(--bs-border-color);
+      border-radius: 0.375rem;
+      padding: 1rem 1.25rem;
+    }
+    .email-preview p:last-child { margin-bottom: 0; }
+  </style>
+@endpush
+
+@push('page-js')
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      function flash(button) {
+        const original = button.innerHTML;
+        button.innerHTML = '<i class="icon-base bx bx-check"></i> Copied';
+        setTimeout(() => { button.innerHTML = original; }, 1500);
+      }
+
+      // Copy by selecting the element: keeps bold/line breaks when pasted
+      // into webmail, and works on plain http (unlike the Clipboard API).
+      function copyBySelection(el) {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        const ok = document.execCommand('copy');
+        selection.removeAllRanges();
+        return ok;
+      }
+
+      document.querySelectorAll('[data-copy-text]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const input = document.querySelector(button.dataset.copyText);
+          try {
+            await navigator.clipboard.writeText(input.value);
+          } catch (e) {
+            input.select();
+            document.execCommand('copy');
+          }
+          flash(button);
+        });
+      });
+
+      document.querySelectorAll('[data-copy-html]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const el = document.querySelector(button.dataset.copyHtml);
+          try {
+            await navigator.clipboard.write([new ClipboardItem({
+              'text/html': new Blob([el.innerHTML], { type: 'text/html' }),
+              'text/plain': new Blob([el.innerText], { type: 'text/plain' }),
+            })]);
+          } catch (e) {
+            copyBySelection(el);
+          }
+          flash(button);
+        });
+      });
+    });
+  </script>
+@endpush
+

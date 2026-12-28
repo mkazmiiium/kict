@@ -52,7 +52,7 @@
   </div>
 
   <div class="col-md-6 mb-6">
-    <label for="email" class="form-label">Student Email <span class="text-body-secondary">(notice is sent here)</span></label>
+    <label for="email" class="form-label">Student Email <span class="text-body-secondary">(the notice goes to this address)</span></label>
     <input
       type="email"
       id="email"
@@ -62,7 +62,7 @@
       value="{{ $emailValue }}" />
     <div id="email_warning" class="form-text text-warning" style="{{ $emailValue ? 'display: none;' : '' }}">
       <i class="icon-base bx bx-error"></i>
-      No email address — the student will <strong>not</strong> be notified. Enter one to send the notice.
+      No email address — you will need one to email the notice to the student.
     </div>
     @error('email')
       <div class="invalid-feedback d-block">{{ $message }}</div>
@@ -184,8 +184,8 @@
 
 @unless ($record)
   <div class="alert alert-info">
-    Saving will email the student a notice, with the photos attached, giving them 14 days to visit
-    the DDSDCE Office.
+    After saving, the record page shows the notice ready to copy into your email, with the photos to
+    attach. The student's 14 days start when you click <strong>Mark as Sent</strong>.
   </div>
 @endunless
 
